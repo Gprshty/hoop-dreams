@@ -144,7 +144,7 @@
           // Count a basket when the ball drops through the rim from above.
           // Generous scoring window: the ball only needs to pass through the broad center of the hoop.
           if (!b.scored && b.vy>0 && oldY < hoop.y+8 && b.y >= hoop.y+8 && b.x > hoop.x-5 && b.x < hoop.x+hoop.w+5) {
-            b.scored=true; score += 2; scoreEl.textContent=score; netFlash=1; burst(b.x,b.y); message('You scored a basket! Rock on!');
+            b.scored=true; score += 2; scoreEl.textContent=score; netFlash=1; burst(b.x,b.y); message('You hooped it!');
           }
           // Backboard and rim contact add a little bounce.
           if (b.x+ballR>hoop.x+hoop.w+12 && b.x<hoop.x+hoop.w+22 && b.y>hoop.y-62 && b.y<hoop.y+46 && b.vx>0) { b.x=hoop.x+hoop.w+12-ballR; b.vx*=-.45; }
