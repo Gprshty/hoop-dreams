@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hoop Dreams — 2D Basketball</title>
+  <style>
+    :root { color-scheme: dark; --ink:#f8f4e9; --muted:#a9b0bd; --orange:#ff8a35; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; display:grid; place-items:center; padding:24px; color:var(--ink); background:radial-gradient(ellipse at 50% 0%,#273657 0%,#121827 52%,#0b101b 100%); font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+    .game-shell { width:min(100%,1000px); }
+    header { display:flex; align-items:flex-end; justify-content:space-between; gap:20px; margin:0 4px 16px; }
+    .eyebrow { margin:0 0 5px; color:#ffb36f; font-size:11px; font-weight:800; letter-spacing:.2em; text-transform:uppercase; }
+    h1 { margin:0; font-size:clamp(26px,5vw,42px); line-height:1; letter-spacing:-.045em; }
+    .score-card { min-width:112px; padding:10px 18px 9px; border:1px solid #ffffff1c; border-radius:14px; background:#ffffff0c; text-align:center; box-shadow:0 10px 28px #0002; }
+    .score-label { display:block; color:var(--muted); font-size:10px; font-weight:800; letter-spacing:.16em; }
+    #score { display:block; font-size:30px; line-height:1.05; font-variant-numeric:tabular-nums; }
+    .court-frame { position:relative; overflow:hidden; border:1px solid #ffffff24; border-radius:20px; background:#19253a; box-shadow:0 28px 80px #0007; }
+    canvas { display:block; width:100%; height:auto; aspect-ratio:16/9; outline:none; touch-action:none; }
+    .toast { position:absolute; top:16px; left:50%; transform:translate(-50%,-8px); padding:9px 16px; border:1px solid #ffffff35; border-radius:999px; background:#101726cc; color:#fff; font-weight:850; font-size:13px; letter-spacing:.08em; opacity:0; transition:opacity .18s,transform .18s; pointer-events:none; white-space:nowrap; }
+    .toast.show { opacity:1; transform:translate(-50%,0); }
+    .controls { display:grid; grid-template-columns:1fr auto; align-items:center; gap:18px; margin-top:14px; }
+    .key-list { display:flex; flex-wrap:wrap; gap:8px 18px; color:#c4cad5; font-size:12px; }
+    .key-item { display:flex; align-items:center; gap:7px; }
+    kbd { min-width:25px; padding:4px 7px; border:1px solid #ffffff2b; border-bottom-width:2px; border-radius:6px; background:#ffffff0d; color:#fff; font:700 11px ui-monospace,SFMono-Regular,Menlo,monospace; text-align:center; }
+    .aim-readout { color:#aab4c5; font-size:12px; font-variant-numeric:tabular-nums; text-align:right; }
+    .aim-readout strong { color:#fff; }
+    .mobile-controls { display:none; margin-top:12px; grid-template-columns:1fr 1.15fr 1fr; gap:10px; align-items:stretch; }
+    .touch-group { display:grid; grid-template-columns:1fr 1fr; gap:7px; }
+    .touch-button { min-height:54px; border:1px solid #ffffff28; border-radius:13px; background:linear-gradient(180deg,#27344b,#1a2538); color:#f8f4e9; font:800 19px system-ui; box-shadow:0 4px 0 #0a101b; touch-action:none; user-select:none; -webkit-user-select:none; -webkit-tap-highlight-color:transparent; }
+    .touch-button:active,.touch-button.pressed { transform:translateY(2px); background:#354763; box-shadow:0 2px 0 #0a101b; }
+    .touch-button small { display:block; color:#aab4c5; font:800 9px system-ui; letter-spacing:.11em; }
+    .shoot-button { border-color:#ffb07866; background:linear-gradient(180deg,#ff9c4d,#e7622c); color:#24150d; font-size:15px; letter-spacing:.07em; box-shadow:0 4px 0 #8f3e22; }
+    .shoot-button:active,.shoot-button.pressed { background:#ffb06f; box-shadow:0 2px 0 #8f3e22; }
+    @media (pointer:coarse), (max-width:700px) { .mobile-controls { display:grid; } }
+    @media (max-width:600px) { body{padding:16px 12px}.controls{grid-template-columns:1fr}.aim-readout{text-align:left}.key-list{gap:8px 12px}.score-card{min-width:86px;padding:8px 12px}.score-label{font-size:9px} }
+  </style>
+</head>
+<body>
+  <main class="game-shell">
+    <header>
+      <div><p class="eyebrow">Free throw challenge</p><h1>Hoop Dreams</h1></div>
+      <div class="score-card" aria-live="polite"><span class="score-label">SCORE</span><span id="score">0</span></div>
+    </header>
+    <section class="court-frame" aria-label="Basketball game">
+      <canvas id="game" width="960" height="540" tabindex="0" aria-label="Basketball court. Use arrow keys to aim and Space to shoot."></canvas>
+      <div id="toast" class="toast" role="status">NICE SHOT!</div>
+    </section>
+    <div class="controls">
+      <div class="key-list">
+        <span class="key-item"><kbd>←</kbd><kbd>→</kbd> Aim</span>
+        <span class="key-item"><kbd>↑</kbd><kbd>↓</kbd> Power</span>
+        <span class="key-item"><kbd>SPACE</kbd> Shoot</span>
+        <span class="key-item"><kbd>R</kbd> Reset</span>
+      </div>
+      <div class="aim-readout">ANGLE <strong id="angle">36°</strong> <span style="color:#667084">·</span> POWER <strong id="power">78%</strong></div>
+    </div>
+    <div class="mobile-controls" aria-label="Touch game controls">
+      <div class="touch-group">
+        <button class="touch-button" data-action="angle-down" aria-label="Aim lower">↙<small>AIM</small></button>
+        <button class="touch-button" data-action="angle-up" aria-label="Aim higher">↗<small>AIM</small></button>
+      </div>
+      <button class="touch-button shoot-button" data-action="shoot" aria-label="Shoot the ball">SHOOT<br><small>2 POINTS</small></button>
+      <div class="touch-group">
+        <button class="touch-button" data-action="power-down" aria-label="Decrease power">−<small>POWER</small></button>
+        <button class="touch-button" data-action="power-up" aria-label="Increase power">+<small>POWER</small></button>
+      </div>
+    </div>
+  </main>
+  <script>
+    (() => {
+      const canvas = document.querySelector('#game');
+      const ctx = canvas.getContext('2d');
+      const scoreEl = document.querySelector('#score');
+      const angleEl = document.querySelector('#angle');
+      const powerEl = document.querySelector('#power');
+      const toast = document.querySelector('#toast');
+      const W = canvas.width, H = canvas.height;
+      const floor = 455;
+      // A roomy hoop and gentle shot physics keep the game fun for younger players.
+      const hoop = { x: 724, y: 225, w: 92 };
+      const ballR = 15;
+      let angle = 36, power = 78, score = 0, ball = null, particles = [], toastTimer = 0, netFlash = 0;
+      let last = performance.now();
+
+      function updateReadout() {
+        angleEl.textContent = `${Math.round(angle)}°`;
+        powerEl.textContent = `${Math.round(power)}%`;
+      }
+      function message(text) {
+        toast.textContent = text;
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('show'), 1100);
+      }
+      function reset() { ball = null; particles = []; score = 0; scoreEl.textContent = score; }
+      function shoot() {
+        if (ball) return;
+        const rad = angle * Math.PI / 180;
+        const start = { x: 143, y: floor - ballR - 4 };
+        const speed = 8 + power * .105;
+        ball = { x:start.x, y:start.y, vx:Math.cos(rad)*speed, vy:-Math.sin(rad)*speed, scored:false, done:false, trail:[] };
+      }
+      function burst(x,y) {
+        for (let i=0;i<22;i++) { const a=Math.random()*Math.PI*2, s=1+Math.random()*4; particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-2,life:1,color:['#ff8a35','#ffd166','#fff1c2'][i%3]}); }
+      }
+      function keydown(e) {
+        if (['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' '].includes(e.key)) e.preventDefault();
+        if (e.key==='ArrowLeft') angle=Math.min(78,angle+2);
+        if (e.key==='ArrowRight') angle=Math.max(28,angle-2);
+        if (e.key==='ArrowUp') power=Math.min(100,power+2);
+        if (e.key==='ArrowDown') power=Math.max(45,power-2);
+        if (e.key===' ' || e.code==='Space') shoot();
+        if (e.key.toLowerCase()==='r') reset();
+        updateReadout();
+      }
+      window.addEventListener('keydown', keydown);
+      canvas.addEventListener('pointerdown', () => canvas.focus());
+      document.querySelectorAll('.touch-button').forEach(button => {
+        const action = button.dataset.action;
+        const apply = () => {
+          button.classList.add('pressed');
+          if (action==='angle-up') angle=Math.min(78,angle+2);
+          if (action==='angle-down') angle=Math.max(28,angle-2);
+          if (action==='power-up') power=Math.min(100,power+4);
+          if (action==='power-down') power=Math.max(45,power-4);
+          if (action==='shoot') shoot();
+          updateReadout();
+        };
+        button.addEventListener('pointerdown', e => { e.preventDefault(); button.setPointerCapture(e.pointerId); apply(); });
+        button.addEventListener('pointerup', () => button.classList.remove('pressed'));
+        button.addEventListener('pointercancel', () => button.classList.remove('pressed'));
+        button.addEventListener('lostpointercapture', () => button.classList.remove('pressed'));
+        button.addEventListener('contextmenu', e => e.preventDefault());
+      });
+
+      function update(dt) {
+        const step = Math.min(dt/16.67,2);
+        if (ball && !ball.done) {
+          const b=ball, oldY=b.y;
+          b.trail.unshift({x:b.x,y:b.y,a:.34}); if (b.trail.length>7) b.trail.pop();
+          b.vy += (b.scored ? .29 : .22)*step; b.x += b.vx*step; b.y += b.vy*step;
+          b.trail.forEach(t=>t.a*=.82);
+          // Count a basket when the ball drops through the rim from above.
+          // Generous scoring window: the ball only needs to pass through the broad center of the hoop.
+          if (!b.scored && b.vy>0 && oldY < hoop.y+8 && b.y >= hoop.y+8 && b.x > hoop.x-5 && b.x < hoop.x+hoop.w+5) {
+            b.scored=true; score += 2; scoreEl.textContent=score; netFlash=1; burst(b.x,b.y); message('You scored a basket! Rock on!');
+          }
+          // Backboard and rim contact add a little bounce.
+          if (b.x+ballR>hoop.x+hoop.w+12 && b.x<hoop.x+hoop.w+22 && b.y>hoop.y-62 && b.y<hoop.y+46 && b.vx>0) { b.x=hoop.x+hoop.w+12-ballR; b.vx*=-.45; }
+          // Ignore most rim contact so near-misses roll through instead of bouncing away.
+          if (!b.scored && b.y>hoop.y-2 && b.y<hoop.y+10 && b.x>hoop.x-12 && b.x<hoop.x+hoop.w+12 && b.vy>0) { b.vy*=.9; }
+          if (b.y+ballR>floor) { b.y=floor-ballR; if (Math.abs(b.vy)>1.4) { b.vy*=-.48; b.vx*=.72; } else { b.done=true; } }
+          if (b.x>W+50 || b.x<-50 || b.y>H+100) b.done=true;
+          if (b.done) setTimeout(()=>{ if(ball===b) ball=null; }, 650);
+        }
+        particles=particles.filter(p=>p.life>0);
+        particles.forEach(p=>{p.x+=p.vx*step;p.y+=p.vy*step;p.vy+=.12*step;p.life-=.025*step;});
+        netFlash=Math.max(0,netFlash-.035*step);
+      }
+      function drawCourt() {
+        const g=ctx.createLinearGradient(0,0,0,H); g.addColorStop(0,'#263753'); g.addColorStop(.58,'#1d2a40'); g.addColorStop(.581,'#bd7142'); g.addColorStop(1,'#9f5735');
+        ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+        // Arena lights and crowd silhouettes
+        ctx.fillStyle='#f5c77c';ctx.globalAlpha=.10;ctx.beginPath();ctx.ellipse(760,65,170,110,0,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
+        for(let i=0;i<48;i++){const x=i*22, y=278+Math.sin(i*1.7)*12;ctx.fillStyle=['#69748a','#45546d','#8b6072','#bb8756'][i%4];ctx.beginPath();ctx.arc(x,y,5+(i%3),0,Math.PI*2);ctx.fill();ctx.fillRect(x-6,y+7,12,20);}
+        // Court wood planks
+        for(let y=320;y<H;y+=27){ctx.strokeStyle='#ffffff12';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+        for(let x=35;x<W;x+=105){ctx.strokeStyle='#341f1a22';ctx.beginPath();ctx.moveTo(x,320);ctx.lineTo(x-22,H);ctx.stroke();}
+        ctx.strokeStyle='#ffe1bc';ctx.globalAlpha=.7;ctx.lineWidth=2;
+        ctx.beginPath();ctx.moveTo(0,floor+1);ctx.lineTo(W,floor+1);ctx.stroke();
+        ctx.beginPath();ctx.arc(hoop.x+hoop.w, floor, 150, Math.PI, Math.PI*1.5);ctx.stroke();
+        ctx.beginPath();ctx.moveTo(hoop.x+hoop.w,floor-145);ctx.lineTo(hoop.x+hoop.w,floor);ctx.lineTo(W,floor);ctx.stroke();ctx.globalAlpha=1;
+        // Backboard, support and rim
+        ctx.fillStyle='#d8e2eb';ctx.fillRect(hoop.x+hoop.w+15,hoop.y-70,9,112);
+        ctx.fillStyle='#63758c';ctx.fillRect(hoop.x+hoop.w+24,hoop.y-64,12,215);
+        ctx.strokeStyle='#eff4f7';ctx.lineWidth=3;ctx.strokeRect(hoop.x+hoop.w+14,hoop.y-70,10,112);
+        ctx.strokeStyle='#ff653b';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(hoop.x,hoop.y);ctx.lineTo(hoop.x+hoop.w,hoop.y);ctx.stroke();
+      }
+      function drawNet() {
+        const netSway=Math.sin((1-netFlash)*Math.PI*5)*netFlash*12;
+        const netBottom=hoop.y+51+netFlash*17;
+        ctx.strokeStyle='#f4f0e7';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(hoop.x+5,hoop.y+3);ctx.lineTo(hoop.x+15+netSway*.35,netBottom);ctx.lineTo(hoop.x+58+netSway,netBottom);ctx.lineTo(hoop.x+67,hoop.y+3);ctx.stroke();
+        for(let i=1;i<5;i++){const x=hoop.x+i*12;ctx.beginPath();ctx.moveTo(x,hoop.y+3);ctx.lineTo(hoop.x+12+(i-1)*9+netSway*(i/5),netBottom);ctx.stroke();}
+        for(let y=hoop.y+15;y<hoop.y+50;y+=12){const sway=netSway*((y-hoop.y)/50);ctx.beginPath();ctx.moveTo(hoop.x+8+(y-hoop.y)*.12,y);ctx.quadraticCurveTo(hoop.x+hoop.w/2+sway,y+3,hoop.x+64-(y-hoop.y)*.12,y);ctx.stroke();}
+      }
+      function drawPlayer() {
+        // Shadow
+        ctx.fillStyle='#22171266';ctx.beginPath();ctx.ellipse(145,floor+2,42,7,0,0,Math.PI*2);ctx.fill();
+        // Legs and sneakers
+        ctx.strokeStyle='#17243b';ctx.lineWidth=11;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(137,419);ctx.lineTo(130,450);ctx.moveTo(155,418);ctx.lineTo(165,449);ctx.stroke();
+        ctx.fillStyle='#f3ede1';ctx.beginPath();ctx.ellipse(127,451,13,5,-.1,0,Math.PI*2);ctx.ellipse(167,451,13,5,.1,0,Math.PI*2);ctx.fill();
+        // Jersey
+        ctx.fillStyle='#e94c3b';ctx.beginPath();ctx.moveTo(126,372);ctx.quadraticCurveTo(145,360,164,372);ctx.lineTo(171,420);ctx.quadraticCurveTo(146,430,120,420);ctx.closePath();ctx.fill();
+        ctx.fillStyle='#ffd8ae';ctx.beginPath();ctx.arc(145,352,14,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle='#20283b';ctx.beginPath();ctx.arc(145,348,15,Math.PI,Math.PI*2);ctx.fill();ctx.fillRect(130,344,30,7);
+        ctx.fillStyle='#fff1db';ctx.font='bold 16px system-ui';ctx.textAlign='center';ctx.fillText('23',145,403);
+        // Shooting arm aimed along trajectory
+        const rad=angle*Math.PI/180, endX=160+Math.cos(rad)*41, endY=379-Math.sin(rad)*41;
+        ctx.strokeStyle='#ffd8ae';ctx.lineWidth=9;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(158,381);ctx.lineTo(endX,endY);ctx.stroke();
+        ctx.fillStyle='#ffd8ae';ctx.beginPath();ctx.arc(endX,endY,6,0,Math.PI*2);ctx.fill();
+      }
+      function drawBall(x,y,r,alpha=1) {
+        ctx.save();ctx.globalAlpha=alpha;ctx.fillStyle='#f47a27';ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
+        ctx.strokeStyle='#512b1a';ctx.lineWidth=Math.max(1.5,r*.11);ctx.beginPath();ctx.arc(x,y,r*.98,-1.15,1.15);ctx.moveTo(x-r*.96,y);ctx.quadraticCurveTo(x,y-r*.35,x+r*.96,y);ctx.moveTo(x-r*.62,y-r*.78);ctx.quadraticCurveTo(x-r*.08,y,x-r*.62,y+r*.78);ctx.moveTo(x+r*.62,y-r*.78);ctx.quadraticCurveTo(x+r*.08,y,x+r*.62,y+r*.78);ctx.stroke();ctx.restore();
+      }
+      function drawAim() {
+        if(ball)return;
+        const rad=angle*Math.PI/180, startX=168,startY=374, speed=8+power*.105;
+        ctx.save();ctx.setLineDash([5,8]);ctx.strokeStyle='#ffffff65';ctx.lineWidth=2;ctx.beginPath();
+        for(let i=0;i<=24;i++){const t=i*.17,x=startX+Math.cos(rad)*speed*t,y=startY-Math.sin(rad)*speed*t+.11*t*t;if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}
+        ctx.stroke();ctx.setLineDash([]);ctx.restore();
+      }
+      function render() {
+        drawCourt();drawAim();drawPlayer();
+        if(ball){ball.trail.forEach(t=>drawBall(t.x,t.y,ballR*.7,t.a));drawBall(ball.x,ball.y,ballR);}
+        drawNet();
+        particles.forEach(p=>{ctx.globalAlpha=Math.max(0,p.life);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,3,0,Math.PI*2);ctx.fill();});ctx.globalAlpha=1;
+        // Small on-court prompt
+        if(!ball){ctx.fillStyle='#ffffffa8';ctx.font='700 12px system-ui';ctx.textAlign='left';ctx.fillText('SET YOUR SHOT',46,493);ctx.fillStyle='#ffffff58';ctx.font='11px system-ui';ctx.fillText('Adjust angle & power, then let it fly',46,510);}
+      }
+      function frame(now){const dt=now-last;last=now;update(dt);render();requestAnimationFrame(frame);}
+      updateReadout();requestAnimationFrame(frame);
+    })();
+  </script>
+</body>
+</html>
