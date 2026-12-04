@@ -302,16 +302,15 @@
       updateChargeHud(performance.now());
     }
     function endGesture(id,x,y,cancelled=false){finishGesture({pointerId:id,clientX:x,clientY:y},cancelled);}
-    canvas.addEventListener('pointerdown',e=>{e.preventDefault();startGesture(e.pointerId,e.clientX,e.clientY,true);});
+    canvas.addEventListener('pointerdown',e=>{if(activeGesture)return;e.preventDefault();startGesture(e.pointerId,e.clientX,e.clientY,true);});
     canvas.addEventListener('pointermove',e=>moveGesture(e.pointerId,e.clientX,e.clientY));
     canvas.addEventListener('pointerup',e=>endGesture(e.pointerId,e.clientX,e.clientY));
     canvas.addEventListener('pointercancel',e=>endGesture(e.pointerId,e.clientX,e.clientY,true));
-    if(!window.PointerEvent){
-      canvas.addEventListener('touchstart',e=>{e.preventDefault();const t=e.changedTouches[0];startGesture(t.identifier,t.clientX,t.clientY);},{passive:false});
-      canvas.addEventListener('touchmove',e=>{e.preventDefault();const t=e.changedTouches[0];moveGesture(t.identifier,t.clientX,t.clientY);},{passive:false});
-      canvas.addEventListener('touchend',e=>{const t=e.changedTouches[0];endGesture(t.identifier,t.clientX,t.clientY);},{passive:false});
-      canvas.addEventListener('touchcancel',e=>{const t=e.changedTouches[0];endGesture(t.identifier,t.clientX,t.clientY,true);},{passive:false});
-    }
+    // Keep native touch listeners as a fallback for mobile browsers that delay or omit pointer events.
+    canvas.addEventListener('touchstart',e=>{if(activeGesture)return;e.preventDefault();const t=e.changedTouches[0];startGesture(t.identifier,t.clientX,t.clientY);},{passive:false});
+    canvas.addEventListener('touchmove',e=>{if(!activeGesture)return;e.preventDefault();const t=Array.from(e.changedTouches).find(item=>item.identifier===activeGesture.pointerId);if(t)moveGesture(t.identifier,t.clientX,t.clientY);},{passive:false});
+    canvas.addEventListener('touchend',e=>{const t=Array.from(e.changedTouches).find(item=>item.identifier===activeGesture?.pointerId);if(t)endGesture(t.identifier,t.clientX,t.clientY);},{passive:false});
+    canvas.addEventListener('touchcancel',e=>{const t=Array.from(e.changedTouches).find(item=>item.identifier===activeGesture?.pointerId);if(t)endGesture(t.identifier,t.clientX,t.clientY,true);},{passive:false});
     function keydown(e){
       const key=e.key.toLowerCase();
       if(['w','a','s','d','arrowleft','arrowright','arrowup','arrowdown',' '].includes(key))e.preventDefault();
