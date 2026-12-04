@@ -27,22 +27,18 @@
     kbd{min-width:25px;padding:4px 7px;border:1px solid #ffffff2b;border-bottom-width:2px;border-radius:6px;background:#ffffff0d;color:#fff;font:700 11px ui-monospace,SFMono-Regular,Menlo,monospace;text-align:center}
     .readout{white-space:nowrap;color:#aab4c5;font-size:12px;font-variant-numeric:tabular-nums}
     .readout strong{color:#fff}
-    .mobile-controls{display:none;margin-top:12px;grid-template-columns:1fr 1.12fr 1fr;gap:10px;align-items:stretch}
-    .touch-group{display:grid;grid-template-columns:1fr 1fr;gap:7px}
-    .dpad{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:5px}
-    .dpad .touch-button{min-height:39px;padding:0;font-size:16px}
-    .dpad-center{display:grid;place-items:center;color:#738199;font-size:10px;font-weight:900}
-    .touch-button{min-height:54px;border:1px solid #ffffff2b;border-radius:13px;background:linear-gradient(180deg,#27344b,#1a2538);color:#f8f4e9;font:850 19px system-ui;box-shadow:0 4px 0 #080d16;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
-    .touch-button:active,.touch-button.pressed{transform:translateY(2px);background:#354763;box-shadow:0 2px 0 #080d16}
-    .touch-button small{display:block;color:#aab4c5;font:850 9px system-ui;letter-spacing:.1em}
-    .shoot-button{border-color:#ffb07877;background:linear-gradient(180deg,#ff9c4d,#e7622c);color:#24150d;font-size:15px;letter-spacing:.06em;box-shadow:0 4px 0 #8f3e22}
-    .shoot-button:active,.shoot-button.pressed{background:#ffb06f;box-shadow:0 2px 0 #8f3e22}
     .hint{margin:11px 4px 0;color:#9ca7b7;font-size:11px}
+    .mobile-hint,.charge-hud{display:none}
+    .desktop-hint{display:block}
+    .charge-hud{position:absolute;left:50%;bottom:16px;width:min(310px,calc(100% - 36px));transform:translateX(-50%);padding:10px 13px;border:1px solid #ffffff32;border-radius:12px;background:#101827db;text-align:center;opacity:0;transition:opacity .15s;pointer-events:none}
+    .charge-hud.charging{opacity:1}
+    .charge-label{display:block;margin-bottom:6px;color:#fff;font-size:11px;font-weight:850;letter-spacing:.06em}
+    .charge-track{height:7px;overflow:hidden;border-radius:99px;background:#ffffff22}
+    .charge-fill{width:0;height:100%;border-radius:99px;background:linear-gradient(90deg,#65d4ff,#ffd166,#ff713d);transition:width .05s linear}
     #error{position:absolute;inset:0;display:grid;place-items:center;padding:28px;background:#101827;color:#fff;text-align:center}
     #error[hidden]{display:none}
-    @media(pointer:coarse),(max-width:700px){.mobile-controls{display:grid}}
+    @media(pointer:coarse),(max-width:700px){.desktop-hint{display:none}.mobile-hint,.charge-hud{display:block}}
     @media(max-width:650px){body{padding:16px 11px}.stage{height:clamp(360px,110vw,510px);min-height:360px;border-radius:16px}.hud{display:block}.key-list{display:none}.readout{text-align:center}.hint{text-align:center}.score-card{min-width:82px;padding:8px 11px}header{margin-bottom:12px}}
-    @media(max-width:360px){.stage{height:360px}.touch-button{min-height:50px}.mobile-controls{gap:7px}}
   </style>
   <script type="importmap">
     {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js"}}
@@ -58,6 +54,7 @@
       <canvas id="game" aria-label="3D basketball court. Use WASD to move, arrow keys to aim and adjust power, then press Space to shoot."></canvas>
       <div class="scene-label">3D COURTSIDE · FREE THROW</div>
       <div id="toast" class="toast" role="status">You scored a basket! Rock on!</div>
+      <div id="charge-hud" class="charge-hud" aria-hidden="true"><span class="charge-label">HOLD · RELEASE TO SHOOT</span><div class="charge-track"><div id="charge-fill" class="charge-fill"></div></div></div>
       <div id="error" hidden>This game needs WebGL and a connection to load its 3D engine. Try opening it in a recent version of Safari, Chrome, or Firefox.</div>
     </section>
     <div class="hud">
@@ -70,21 +67,8 @@
       </div>
       <div class="readout">AIM <strong id="aim">CENTER</strong><span style="color:#667084"> · </span>POWER <strong id="power">78%</strong></div>
     </div>
-    <div class="mobile-controls" aria-label="Touch game controls">
-      <div class="dpad" aria-label="Move around the court">
-        <span></span><button class="touch-button" data-move="w" aria-label="Move forward">▲</button><span></span>
-        <button class="touch-button" data-move="a" aria-label="Move left">◀</button><span class="dpad-center">MOVE</span><button class="touch-button" data-move="d" aria-label="Move right">▶</button>
-        <span></span><button class="touch-button" data-move="s" aria-label="Move backward">▼</button><span></span>
-      </div>
-      <button class="touch-button shoot-button" data-action="shoot" aria-label="Shoot the ball">SHOOT<br><small>2 POINTS</small></button>
-      <div class="touch-group">
-        <button class="touch-button" data-action="aim-left" aria-label="Aim left">◀<small>AIM</small></button>
-        <button class="touch-button" data-action="aim-right" aria-label="Aim right">▶<small>AIM</small></button>
-        <button class="touch-button" data-action="power-down" aria-label="Decrease power">−<small>POWER</small></button>
-        <button class="touch-button" data-action="power-up" aria-label="Increase power">+<small>POWER</small></button>
-      </div>
-    </div>
-    <p class="hint">Move anywhere on court, line up the hoop, and shoot. Your aim follows you as you move.</p>
+    <p class="hint desktop-hint">WASD to move · Arrow keys to aim and adjust power · Space to shoot</p>
+    <p class="hint mobile-hint">Swipe to move · Tap to shoot · Hold and release to change shot strength</p>
   </main>
   <script type="module">
     import * as THREE from 'three';
@@ -246,7 +230,12 @@
     const hoopCenter=new THREE.Vector3(hoopX,hoopY,hoopZ);
     const handOffset=new THREE.Vector3(.7,2.34,-.45);
     const heldKeys=new Set();
+    const chargeHud=document.querySelector('#charge-hud');
+    const chargeFill=document.querySelector('#charge-fill');
+    const chargeLabel=document.querySelector('.charge-label');
     const viewTarget=new THREE.Vector3(0,2.55,-1.8);
+    let activeGesture=null;
+    let gestureMotion={strafe:0,forward:0,until:0};
     let moving=false;
 
     function syncBallStart(){ballStart.copy(player.localToWorld(handOffset.clone()));}
@@ -266,7 +255,7 @@
       powerEl.textContent=`${Math.round(power)}%`;
     }
     function showToast(text){toast.textContent=text;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),2100);}
-    function reset(){ballState=null;ballGroup.position.copy(ballStart);score=0;scoreEl.textContent=score;netPulse=0;}
+    function reset(){ballState=null;ballGroup.position.copy(ballStart);score=0;scoreEl.textContent=score;netPulse=0;gestureMotion.until=0;heldKeys.clear();}
     function setAim(value){aim=THREE.MathUtils.clamp(value,-12,12);updateReadout();}
     function setPower(value){power=THREE.MathUtils.clamp(value,45,100);updateReadout();}
     function shoot(){
@@ -274,6 +263,47 @@
       const plan=shotPlan();
       ballState={position:ballStart.clone(),velocity:plan.direction.multiplyScalar(plan.horizontalSpeed).add(new THREE.Vector3(0,plan.verticalSpeed,0)),scored:false,settled:false,elapsed:0};
     }
+    function updateChargeHud(now){
+      if(!activeGesture||activeGesture.moved){chargeHud.classList.remove('charging');return;}
+      const held=now-activeGesture.started;
+      if(held<250){chargeHud.classList.remove('charging');return;}
+      const ratio=THREE.MathUtils.clamp((held-250)/1000,0,1);
+      const chargedPower=Math.round(activeGesture.basePower+(100-activeGesture.basePower)*ratio);
+      chargeHud.classList.add('charging');
+      chargeFill.style.width=`${ratio*100}%`;
+      chargeLabel.textContent=`POWER ${chargedPower}% · RELEASE TO SHOOT`;
+    }
+    function finishGesture(e,cancelled=false){
+      if(!activeGesture||e.pointerId!==activeGesture.pointerId)return;
+      const g=activeGesture,dx=e.clientX-g.x,dy=e.clientY-g.y,distance=Math.hypot(dx,dy),held=performance.now()-g.started;
+      activeGesture=null;
+      chargeHud.classList.remove('charging');chargeFill.style.width='0%';chargeLabel.textContent='HOLD · RELEASE TO SHOOT';
+      if(cancelled)return;
+      const swipeX=distance>=32?dx:g.maxDx,swipeY=distance>=32?dy:g.maxDy,swipeLength=Math.max(distance,g.maxDistance);
+      if(g.moved||distance>=32){
+        const until=performance.now()+280+Math.min(swipeLength,240)*2.4;
+        if(Math.abs(swipeX)>Math.abs(swipeY))gestureMotion={strafe:Math.sign(swipeX),forward:0,until};
+        else gestureMotion={strafe:0,forward:swipeY<0?1:-1,until};
+      }else{
+        if(held>=250){const ratio=THREE.MathUtils.clamp((held-250)/1000,0,1);setPower(g.basePower+(100-g.basePower)*ratio);}
+        shoot();
+      }
+    }
+    canvas.addEventListener('pointerdown',e=>{
+      if(e.pointerType!=='touch'&&e.pointerType!=='pen')return;
+      e.preventDefault();canvas.setPointerCapture(e.pointerId);
+      chargeFill.style.width='0%';chargeLabel.textContent='HOLD · RELEASE TO SHOOT';
+      activeGesture={pointerId:e.pointerId,x:e.clientX,y:e.clientY,started:performance.now(),basePower:power,moved:false,maxDx:0,maxDy:0,maxDistance:0};
+    });
+    canvas.addEventListener('pointermove',e=>{
+      if(!activeGesture||e.pointerId!==activeGesture.pointerId)return;
+      const dx=e.clientX-activeGesture.x,dy=e.clientY-activeGesture.y,distance=Math.hypot(dx,dy);
+      if(distance>activeGesture.maxDistance){activeGesture.maxDistance=distance;activeGesture.maxDx=dx;activeGesture.maxDy=dy;}
+      if(distance>=32)activeGesture.moved=true;
+      updateChargeHud(performance.now());
+    });
+    canvas.addEventListener('pointerup',e=>finishGesture(e));
+    canvas.addEventListener('pointercancel',e=>finishGesture(e,true));
     function keydown(e){
       const key=e.key.toLowerCase();
       if(['w','a','s','d','arrowleft','arrowright','arrowup','arrowdown',' '].includes(key))e.preventDefault();
@@ -288,24 +318,6 @@
     window.addEventListener('keydown',keydown,{passive:false});
     window.addEventListener('keyup',e=>heldKeys.delete(e.key.toLowerCase()));
     window.addEventListener('blur',()=>heldKeys.clear());
-    document.querySelectorAll('.touch-button').forEach(button=>{
-      const action=button.dataset.action;
-      const direction=button.dataset.move;
-      const apply=()=>{
-        button.classList.add('pressed');
-        if(direction){heldKeys.add(direction);return;}
-        if(action==='aim-left')setAim(aim-2);
-        if(action==='aim-right')setAim(aim+2);
-        if(action==='power-up')setPower(power+4);
-        if(action==='power-down')setPower(power-4);
-        if(action==='shoot')shoot();
-      };
-      button.addEventListener('pointerdown',e=>{e.preventDefault();button.setPointerCapture(e.pointerId);apply();});
-      const release=()=>{button.classList.remove('pressed');if(direction)heldKeys.delete(direction);};
-      ['pointerup','pointercancel','lostpointercapture'].forEach(type=>button.addEventListener(type,release));
-      button.addEventListener('contextmenu',e=>e.preventDefault());
-    });
-
     function updateAimDots(){
       const plan=shotPlan(),horizontal=plan.horizontalSpeed,vy=plan.verticalSpeed;
       for(let i=0;i<aimDots.length;i++){
@@ -315,8 +327,9 @@
     }
     function updatePlayer(dt,now){
       if(ballState){moving=false;return;}
-      const strafe=(heldKeys.has('d')?1:0)-(heldKeys.has('a')?1:0);
-      const forward=(heldKeys.has('w')?1:0)-(heldKeys.has('s')?1:0);
+      const swipeActive=performance.now()<gestureMotion.until;
+      const strafe=(heldKeys.has('d')?1:0)-(heldKeys.has('a')?1:0)+(swipeActive?gestureMotion.strafe:0);
+      const forward=(heldKeys.has('w')?1:0)-(heldKeys.has('s')?1:0)+(swipeActive?gestureMotion.forward:0);
       moving=strafe!==0||forward!==0;
       const toHoopX=hoopX-player.position.x,toHoopZ=hoopZ-player.position.z;
       const distance=Math.max(.1,Math.hypot(toHoopX,toHoopZ));
@@ -412,7 +425,7 @@
     function animate(now){
       requestAnimationFrame(animate);
       const dt=Math.min((now-previousTime)/1000,.04);previousTime=now;
-      updatePlayer(dt,now);updateBall(dt);updateNet(dt);
+      updateChargeHud(now);updatePlayer(dt,now);updateBall(dt);updateNet(dt);
       rim.rotation.y=Math.sin(now*.0012)*.012;
       renderer.render(scene,camera);
     }
