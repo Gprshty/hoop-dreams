@@ -215,24 +215,46 @@
     limb([-.34,1.73,0],[-.55,1.3,-.05],.12,jersey,.09);elbowJoint([-.55,1.3,-.05]);limb([-.55,1.3,-.05],[-.65,1.16,.05],.085,skin,.068);
     limb([.34,1.73,0],[.64,1.98,-.24],.12,jersey,.09);elbowJoint([.64,1.98,-.24]);
     limb([.64,1.98,-.24],[.7,2.34,-.45],.085,skin,.065);
-    function makeHand(position,rotateDown=false,thumbSide=1){
+    function makeHand(position,rotateDown=false){
       const hand=new THREE.Group();hand.position.set(...position);if(rotateDown)hand.rotation.z=Math.PI;player.add(hand);
-      const palm=new THREE.Mesh(new THREE.SphereGeometry(.105,14,12),skin);palm.scale.set(1.02,.78,.58);palm.castShadow=true;hand.add(palm);
-      for(let i=0;i<4;i++){
-        const x=(i-1.5)*.046,len=[.085,.115,.108,.082][i];
-        limbOn(hand,[x,.035,.025],[x*1.12,.035+len,.15],.022,skin,.016);
-        const tip=new THREE.Mesh(new THREE.SphereGeometry(.019,8,6),skin);tip.position.set(x*1.12,.035+len,.15);hand.add(tip);
+      const outline=new THREE.Shape();
+      outline.moveTo(-.06,-.15);
+      outline.lineTo(-.065,-.06);
+      outline.quadraticCurveTo(-.13,-.025,-.135,.04);
+      outline.lineTo(-.13,.155);
+      outline.quadraticCurveTo(-.13,.195,-.105,.197);
+      outline.quadraticCurveTo(-.08,.197,-.08,.165);
+      outline.lineTo(-.078,.085);
+      outline.lineTo(-.056,.205);
+      outline.quadraticCurveTo(-.052,.238,-.026,.238);
+      outline.quadraticCurveTo(.002,.238,-.002,.205);
+      outline.lineTo(-.006,.09);
+      outline.lineTo(.012,.228);
+      outline.quadraticCurveTo(.019,.263,.046,.247);
+      outline.quadraticCurveTo(.073,.231,.06,.202);
+      outline.lineTo(.052,.085);
+      outline.lineTo(.076,.185);
+      outline.quadraticCurveTo(.084,.218,.108,.203);
+      outline.quadraticCurveTo(.132,.188,.116,.155);
+      outline.lineTo(.09,.055);
+      outline.quadraticCurveTo(.12,.075,.15,.127);
+      outline.quadraticCurveTo(.169,.158,.191,.138);
+      outline.quadraticCurveTo(.211,.118,.19,.091);
+      outline.lineTo(.13,.005);
+      outline.quadraticCurveTo(.11,-.05,.08,-.075);
+      outline.lineTo(.06,-.15);
+      outline.closePath();
+      const geometry=new THREE.ExtrudeGeometry(outline,{depth:.065,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:.009,bevelThickness:.01,curveSegments:5});
+      const palmAndFingers=new THREE.Mesh(geometry,skin);
+      palmAndFingers.position.z=.045;palmAndFingers.castShadow=true;palmAndFingers.receiveShadow=true;hand.add(palmAndFingers);
+      const creaseMat=new THREE.LineBasicMaterial({color:'#b8795f',transparent:true,opacity:.34});
+      for(const [x,y] of [[-.105,.115],[-.045,.13],[.025,.14],[.092,.12]]){
+        addLine(hand,[[x-.014,y-.006,.122],[x,y-.01,.124],[x+.014,y-.006,.122]],creaseMat);
       }
-      limbOn(hand,[thumbSide*.09,-.005,.02],[thumbSide*.16,.055,.13],.027,skin,.019);
       return hand;
     }
-    function limbOn(parent,a,b,r,material,r2=r){
-      const va=new THREE.Vector3(...a),vb=new THREE.Vector3(...b),delta=new THREE.Vector3().subVectors(vb,va);
-      const mesh=new THREE.Mesh(new THREE.CylinderGeometry(r2,r,delta.length(),9),material);
-      mesh.position.copy(va).add(vb).multiplyScalar(.5);mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),delta.normalize());mesh.castShadow=true;parent.add(mesh);return mesh;
-    }
-    makeHand([.7,2.34,-.45],false,1);
-    makeHand([-.65,1.16,.05],true,-1);
+    makeHand([.7,2.49,-.48]);
+    makeHand([-.65,1.01,.05],true);
     const numberCanvas=document.createElement('canvas');numberCanvas.width=128;numberCanvas.height=128;
     const numberCtx=numberCanvas.getContext('2d');numberCtx.fillStyle='#fff2df';numberCtx.font='900 86px system-ui';numberCtx.textAlign='center';numberCtx.textBaseline='middle';numberCtx.fillText('23',64,66);
     const numberTexture=new THREE.CanvasTexture(numberCanvas);numberTexture.colorSpace=THREE.SRGBColorSpace;
