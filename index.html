@@ -29,6 +29,9 @@
     .readout strong{color:#fff}
     .mobile-controls{display:none;margin-top:12px;grid-template-columns:1fr 1.12fr 1fr;gap:10px;align-items:stretch}
     .touch-group{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+    .dpad{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:5px}
+    .dpad .touch-button{min-height:39px;padding:0;font-size:16px}
+    .dpad-center{display:grid;place-items:center;color:#738199;font-size:10px;font-weight:900}
     .touch-button{min-height:54px;border:1px solid #ffffff2b;border-radius:13px;background:linear-gradient(180deg,#27344b,#1a2538);color:#f8f4e9;font:850 19px system-ui;box-shadow:0 4px 0 #080d16;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
     .touch-button:active,.touch-button.pressed{transform:translateY(2px);background:#354763;box-shadow:0 2px 0 #080d16}
     .touch-button small{display:block;color:#aab4c5;font:850 9px system-ui;letter-spacing:.1em}
@@ -52,13 +55,14 @@
       <div class="score-card" aria-live="polite"><span class="score-label">SCORE</span><span id="score">0</span></div>
     </header>
     <section class="stage" aria-label="Three-dimensional basketball game">
-      <canvas id="game" aria-label="3D basketball court. Use arrow keys to aim and adjust power, then press Space to shoot."></canvas>
+      <canvas id="game" aria-label="3D basketball court. Use WASD to move, arrow keys to aim and adjust power, then press Space to shoot."></canvas>
       <div class="scene-label">3D COURTSIDE · FREE THROW</div>
       <div id="toast" class="toast" role="status">You scored a basket! Rock on!</div>
       <div id="error" hidden>This game needs WebGL and a connection to load its 3D engine. Try opening it in a recent version of Safari, Chrome, or Firefox.</div>
     </section>
     <div class="hud">
       <div class="key-list">
+        <span class="key-item"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move</span>
         <span class="key-item"><kbd>←</kbd><kbd>→</kbd> Aim</span>
         <span class="key-item"><kbd>↑</kbd><kbd>↓</kbd> Power</span>
         <span class="key-item"><kbd>SPACE</kbd> Shoot</span>
@@ -67,17 +71,20 @@
       <div class="readout">AIM <strong id="aim">CENTER</strong><span style="color:#667084"> · </span>POWER <strong id="power">78%</strong></div>
     </div>
     <div class="mobile-controls" aria-label="Touch game controls">
-      <div class="touch-group">
-        <button class="touch-button" data-action="aim-left" aria-label="Aim left">◀<small>AIM</small></button>
-        <button class="touch-button" data-action="aim-right" aria-label="Aim right">▶<small>AIM</small></button>
+      <div class="dpad" aria-label="Move around the court">
+        <span></span><button class="touch-button" data-move="w" aria-label="Move forward">▲</button><span></span>
+        <button class="touch-button" data-move="a" aria-label="Move left">◀</button><span class="dpad-center">MOVE</span><button class="touch-button" data-move="d" aria-label="Move right">▶</button>
+        <span></span><button class="touch-button" data-move="s" aria-label="Move backward">▼</button><span></span>
       </div>
       <button class="touch-button shoot-button" data-action="shoot" aria-label="Shoot the ball">SHOOT<br><small>2 POINTS</small></button>
       <div class="touch-group">
+        <button class="touch-button" data-action="aim-left" aria-label="Aim left">◀<small>AIM</small></button>
+        <button class="touch-button" data-action="aim-right" aria-label="Aim right">▶<small>AIM</small></button>
         <button class="touch-button" data-action="power-down" aria-label="Decrease power">−<small>POWER</small></button>
         <button class="touch-button" data-action="power-up" aria-label="Increase power">+<small>POWER</small></button>
       </div>
     </div>
-    <p class="hint">Aim for the orange hoop. The starting shot is lined up for you.</p>
+    <p class="hint">Move anywhere on court, line up the hoop, and shoot. Your aim follows you as you move.</p>
   </main>
   <script type="module">
     import * as THREE from 'three';
@@ -200,7 +207,8 @@
     const head=new THREE.Mesh(new THREE.SphereGeometry(.24,20,16),skin);head.position.set(0,2.13,0);head.castShadow=true;player.add(head);
     const hair=new THREE.Mesh(new THREE.SphereGeometry(.245,20,10,0,Math.PI*2,0,Math.PI*.54),mat('#20283b'));
     hair.position.set(0,2.17,0);hair.castShadow=true;player.add(hair);
-    limb([-.2,.78,0],[-.25,.12,.04],.12,shorts,.09);limb([.2,.78,0],[.28,.12,.1],.12,shorts,.09);
+    const leftLeg=limb([-.2,.78,0],[-.25,.12,.04],.12,shorts,.09);
+    const rightLeg=limb([.2,.78,0],[.28,.12,.1],.12,shorts,.09);
     box(player,[.34,.09,.38],[ -.25,.08,.14],shoe);box(player,[.34,.09,.38],[.32,.08,.2],shoe);
     limb([-.35,1.75,0],[-.55,1.3,-.05],.11,jersey,.085);limb([-.55,1.3,-.05],[-.65,1.16,.05],.085,skin,.07);
     limb([.34,1.77,0],[.64,1.98,-.24],.11,jersey,.085);
@@ -233,16 +241,24 @@
       scene.add(dot);aimDots.push(dot);
     }
     let aim=0,power=78,score=0,ballState=null,netPulse=0,toastTimer=0;
-    const elevation=THREE.MathUtils.degToRad(33.5);
     const gravity=9.8;
     const hoopCenter=new THREE.Vector3(hoopX,hoopY,hoopZ);
+    const handOffset=new THREE.Vector3(.7,2.34,-.45);
+    const heldKeys=new Set();
+    let moving=false;
 
-    function shotDirection(){
-      const base=Math.atan2(hoopX-ballStart.x,ballStart.z-hoopZ);
-      const yaw=base+THREE.MathUtils.degToRad(aim);
-      return new THREE.Vector3(Math.sin(yaw),0,-Math.cos(yaw));
+    function syncBallStart(){ballStart.copy(player.localToWorld(handOffset.clone()));}
+    function shotPlan(){
+      syncBallStart();
+      const dx=hoopCenter.x-ballStart.x,dz=hoopCenter.z-ballStart.z;
+      const distance=Math.max(.1,Math.hypot(dx,dz));
+      const baseYaw=Math.atan2(dx,-dz),yaw=baseYaw+THREE.MathUtils.degToRad(aim);
+      const direction=new THREE.Vector3(Math.sin(yaw),0,-Math.cos(yaw));
+      const horizontalSpeed=6.6+power*.034;
+      const flightTime=distance/horizontalSpeed;
+      const verticalSpeed=(hoopCenter.y-ballStart.y)/flightTime+.5*gravity*flightTime;
+      return {direction,horizontalSpeed,verticalSpeed,flightTime};
     }
-    function shotSpeed(){return 9.85+power*.015;}
     function updateReadout(){
       aimEl.textContent=aim===0?'CENTER':`${aim>0?'R':'L'} ${Math.abs(aim)}°`;
       powerEl.textContent=`${Math.round(power)}%`;
@@ -253,23 +269,29 @@
     function setPower(value){power=THREE.MathUtils.clamp(value,45,100);updateReadout();}
     function shoot(){
       if(ballState)return;
-      const direction=shotDirection(),speed=shotSpeed();
-      ballState={position:ballStart.clone(),velocity:direction.multiplyScalar(speed*Math.cos(elevation)).add(new THREE.Vector3(0,speed*Math.sin(elevation),0)),scored:false,settled:false,elapsed:0};
+      const plan=shotPlan();
+      ballState={position:ballStart.clone(),velocity:plan.direction.multiplyScalar(plan.horizontalSpeed).add(new THREE.Vector3(0,plan.verticalSpeed,0)),scored:false,settled:false,elapsed:0};
     }
     function keydown(e){
-      if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' '].includes(e.key))e.preventDefault();
-      if(e.key==='ArrowLeft')setAim(aim-1);
-      if(e.key==='ArrowRight')setAim(aim+1);
-      if(e.key==='ArrowUp')setPower(power+2);
-      if(e.key==='ArrowDown')setPower(power-2);
-      if(e.code==='Space'||e.key===' ')shoot();
-      if(e.key.toLowerCase()==='r')reset();
+      const key=e.key.toLowerCase();
+      if(['w','a','s','d','arrowleft','arrowright','arrowup','arrowdown',' '].includes(key))e.preventDefault();
+      if(['w','a','s','d'].includes(key)){heldKeys.add(key);return;}
+      if(key==='arrowleft')setAim(aim-1);
+      if(key==='arrowright')setAim(aim+1);
+      if(key==='arrowup')setPower(power+2);
+      if(key==='arrowdown')setPower(power-2);
+      if(e.code==='Space'||key===' ')shoot();
+      if(key==='r')reset();
     }
     window.addEventListener('keydown',keydown,{passive:false});
+    window.addEventListener('keyup',e=>heldKeys.delete(e.key.toLowerCase()));
+    window.addEventListener('blur',()=>heldKeys.clear());
     document.querySelectorAll('.touch-button').forEach(button=>{
       const action=button.dataset.action;
+      const direction=button.dataset.move;
       const apply=()=>{
         button.classList.add('pressed');
+        if(direction){heldKeys.add(direction);return;}
         if(action==='aim-left')setAim(aim-2);
         if(action==='aim-right')setAim(aim+2);
         if(action==='power-up')setPower(power+4);
@@ -277,17 +299,39 @@
         if(action==='shoot')shoot();
       };
       button.addEventListener('pointerdown',e=>{e.preventDefault();button.setPointerCapture(e.pointerId);apply();});
-      ['pointerup','pointercancel','lostpointercapture'].forEach(type=>button.addEventListener(type,()=>button.classList.remove('pressed')));
+      const release=()=>{button.classList.remove('pressed');if(direction)heldKeys.delete(direction);};
+      ['pointerup','pointercancel','lostpointercapture'].forEach(type=>button.addEventListener(type,release));
       button.addEventListener('contextmenu',e=>e.preventDefault());
     });
 
     function updateAimDots(){
-      const dir=shotDirection(),speed=shotSpeed(),horizontal=speed*Math.cos(elevation);
-      const vy=speed*Math.sin(elevation);
+      const plan=shotPlan(),horizontal=plan.horizontalSpeed,vy=plan.verticalSpeed;
       for(let i=0;i<aimDots.length;i++){
-        const t=.11+i*.095;
-        aimDots[i].position.set(ballStart.x+dir.x*horizontal*t,ballStart.y+vy*t-.5*gravity*t*t,ballStart.z+dir.z*horizontal*t);
+        const t=plan.flightTime*(i+1)/(aimDots.length+1);
+        aimDots[i].position.set(ballStart.x+plan.direction.x*horizontal*t,ballStart.y+vy*t-.5*gravity*t*t,ballStart.z+plan.direction.z*horizontal*t);
       }
+    }
+    function updatePlayer(dt,now){
+      if(ballState){moving=false;return;}
+      const x=(heldKeys.has('d')?1:0)-(heldKeys.has('a')?1:0);
+      const z=(heldKeys.has('s')?1:0)-(heldKeys.has('w')?1:0);
+      moving=x!==0||z!==0;
+      if(moving){
+        const length=Math.hypot(x,z),speed=4.25;
+        player.position.x=THREE.MathUtils.clamp(player.position.x+x/length*speed*dt,-6.15,6.15);
+        player.position.z=THREE.MathUtils.clamp(player.position.z+z/length*speed*dt,-1.45,9.1);
+        player.rotation.y=Math.atan2(x,-z);
+        player.position.y=Math.sin(now*.017)*.035;
+        leftLeg.rotation.x=Math.sin(now*.014)*.22;
+        rightLeg.rotation.x=-Math.sin(now*.014)*.22;
+      }else{
+        player.position.y=0;
+        player.rotation.y=THREE.MathUtils.damp(player.rotation.y,0,2.6,dt);
+        leftLeg.rotation.x=0;rightLeg.rotation.x=0;
+      }
+      const followX=player.position.x*.32;
+      camera.position.x=THREE.MathUtils.damp(camera.position.x,followX,1.35,dt);
+      camera.lookAt(followX*.42,2.55,-1.8);
     }
     function updateNet(dt){
       netPulse=Math.max(0,netPulse-dt*1.7);
@@ -346,7 +390,7 @@
     function animate(now){
       requestAnimationFrame(animate);
       const dt=Math.min((now-previousTime)/1000,.04);previousTime=now;
-      updateBall(dt);updateNet(dt);
+      updatePlayer(dt,now);updateBall(dt);updateNet(dt);
       rim.rotation.y=Math.sin(now*.0012)*.012;
       renderer.render(scene,camera);
     }
