@@ -196,6 +196,7 @@
 
     // A simple player built from 3D primitives, posed with the ball ready to shoot.
     const player=new THREE.Group(); player.position.set(-2.95,0,4.2); scene.add(player);
+    player.rotation.y=Math.atan2(hoopX-player.position.x,player.position.z-hoopZ);
     const skin=mat('#dfaa80'), jersey=mat('#e4513e'), shorts=mat('#263957'), shoe=mat('#f1e8d9');
     const limb=(a,b,r,material,r2=r)=>{
       const va=new THREE.Vector3(...a),vb=new THREE.Vector3(...b),delta=new THREE.Vector3().subVectors(vb,va);
@@ -245,6 +246,7 @@
     const hoopCenter=new THREE.Vector3(hoopX,hoopY,hoopZ);
     const handOffset=new THREE.Vector3(.7,2.34,-.45);
     const heldKeys=new Set();
+    const viewTarget=new THREE.Vector3(0,2.55,-1.8);
     let moving=false;
 
     function syncBallStart(){ballStart.copy(player.localToWorld(handOffset.clone()));}
@@ -313,25 +315,45 @@
     }
     function updatePlayer(dt,now){
       if(ballState){moving=false;return;}
-      const x=(heldKeys.has('d')?1:0)-(heldKeys.has('a')?1:0);
-      const z=(heldKeys.has('s')?1:0)-(heldKeys.has('w')?1:0);
-      moving=x!==0||z!==0;
+      const strafe=(heldKeys.has('d')?1:0)-(heldKeys.has('a')?1:0);
+      const forward=(heldKeys.has('w')?1:0)-(heldKeys.has('s')?1:0);
+      moving=strafe!==0||forward!==0;
+      const toHoopX=hoopX-player.position.x,toHoopZ=hoopZ-player.position.z;
+      const distance=Math.max(.1,Math.hypot(toHoopX,toHoopZ));
+      const forwardX=toHoopX/distance,forwardZ=toHoopZ/distance;
+      const rightX=-forwardZ,rightZ=forwardX;
       if(moving){
-        const length=Math.hypot(x,z),speed=4.25;
-        player.position.x=THREE.MathUtils.clamp(player.position.x+x/length*speed*dt,-6.15,6.15);
-        player.position.z=THREE.MathUtils.clamp(player.position.z+z/length*speed*dt,-1.45,9.1);
-        player.rotation.y=Math.atan2(x,-z);
+        const length=Math.hypot(strafe,forward),speed=4.25;
+        const moveX=(rightX*strafe+forwardX*forward)/length;
+        const moveZ=(rightZ*strafe+forwardZ*forward)/length;
+        player.position.x=THREE.MathUtils.clamp(player.position.x+moveX*speed*dt,-6.15,6.15);
+        player.position.z=THREE.MathUtils.clamp(player.position.z+moveZ*speed*dt,-1.45,9.1);
         player.position.y=Math.sin(now*.017)*.035;
         leftLeg.rotation.x=Math.sin(now*.014)*.22;
         rightLeg.rotation.x=-Math.sin(now*.014)*.22;
       }else{
         player.position.y=0;
-        player.rotation.y=THREE.MathUtils.damp(player.rotation.y,0,2.6,dt);
         leftLeg.rotation.x=0;rightLeg.rotation.x=0;
       }
-      const followX=player.position.x*.32;
-      camera.position.x=THREE.MathUtils.damp(camera.position.x,followX,1.35,dt);
-      camera.lookAt(followX*.42,2.55,-1.8);
+      // Chase camera stays just behind the player and tracks the hoop. Perspective
+      // naturally makes the basket change size as the player moves closer or away.
+      const distanceAfterMove=Math.max(.1,Math.hypot(hoopX-player.position.x,hoopZ-player.position.z));
+      const facingX=(hoopX-player.position.x)/distanceAfterMove;
+      const facingZ=(hoopZ-player.position.z)/distanceAfterMove;
+      player.rotation.y=Math.atan2(facingX,-facingZ);
+      const followDistance=THREE.MathUtils.clamp(4.7+distanceAfterMove*.13,5.8,7.1);
+      const desiredCameraX=player.position.x-facingX*followDistance;
+      const desiredCameraZ=player.position.z-facingZ*followDistance;
+      camera.position.x=THREE.MathUtils.damp(camera.position.x,desiredCameraX,2.4,dt);
+      camera.position.y=THREE.MathUtils.damp(camera.position.y,player.position.y+3.55,2.4,dt);
+      camera.position.z=THREE.MathUtils.damp(camera.position.z,desiredCameraZ,2.4,dt);
+      const targetDistance=Math.min(distanceAfterMove*.69,8.2);
+      const desiredTargetX=player.position.x+facingX*targetDistance;
+      const desiredTargetZ=player.position.z+facingZ*targetDistance;
+      viewTarget.x=THREE.MathUtils.damp(viewTarget.x,desiredTargetX,2.8,dt);
+      viewTarget.y=THREE.MathUtils.damp(viewTarget.y,2.5,2.8,dt);
+      viewTarget.z=THREE.MathUtils.damp(viewTarget.z,desiredTargetZ,2.8,dt);
+      camera.lookAt(viewTarget);
     }
     function updateNet(dt){
       netPulse=Math.max(0,netPulse-dt*1.7);
