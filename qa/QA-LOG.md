@@ -39,7 +39,7 @@ Ready for owner · Live · Dropped
   perpective and then basket, front view not side view"
 - **Owner decision before coding:** draw the back-view player in code (same blue
   jersey, "PARMESHWAR" on the back, dark curly hair, white shoes, animated shot).
-- **Status:** Ready for owner
+- **Status:** Live
 - **Branch / PR:** https://github.com/Gprshty/hoop-dreams/pull/5
 
 **Acceptance criteria**
@@ -74,8 +74,8 @@ Extra findings (not scored), left as possible follow-ups for the owner:
 - On phone the message bubble sits just above the backboard with a few pixels to spare.
 - Labels still say "2D" ("Hoop Dreams 2D", "2D COURTSIDE", page title).
 
-**Hand-off:** final score 100%, no minor differences. Waiting for the owner to
-play it and decide whether to merge.
+**Hand-off:** final score 100%, no minor differences. Owner approved; merged
+to main on 2026-12-05 and live.
 
 ## REQ-1: Score bubble covers the title on phone
 
