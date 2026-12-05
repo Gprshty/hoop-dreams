@@ -212,8 +212,6 @@
     const nose=new THREE.Mesh(new THREE.SphereGeometry(.03,12,10),skin);nose.position.set(0,2.265,-.202);nose.scale.set(.7,.72,.7);player.add(nose);
     const smileCurve=new THREE.CatmullRomCurve3([new THREE.Vector3(-.038,2.225,-.182),new THREE.Vector3(0,2.213,-.198),new THREE.Vector3(.038,2.225,-.182)]);
     player.add(new THREE.Mesh(new THREE.TubeGeometry(smileCurve,12,.008,6,false),faceDetail));
-    const collar=new THREE.Mesh(new THREE.TorusGeometry(.145,.025,8,24),jerseyTrim);
-    collar.position.set(0,1.82,0);collar.rotation.x=Math.PI/2;player.add(collar);
     for(const side of [-1,1]){
       const stripe=box(player,[.035,.35,.022],[side*.282,1.35,.18],jerseyTrim,false,false);
       stripe.rotation.z=side*-.08;
@@ -242,10 +240,6 @@
         const curve=new THREE.CatmullRomCurve3(path.map(p=>new THREE.Vector3(...p)));
         const tube=new THREE.Mesh(new THREE.TubeGeometry(curve,18,radius,8,false),skin);
         tube.castShadow=true;tube.receiveShadow=true;hand.add(tube);
-        for(let i=1;i<path.length-1;i++){
-          const joint=new THREE.Mesh(new THREE.SphereGeometry(radius*.88,10,8),knuckle);
-          joint.position.set(...path[i]);joint.castShadow=true;hand.add(joint);
-        }
         const tip=new THREE.Mesh(new THREE.SphereGeometry(radius*.82,10,8),skin);
         tip.position.set(...path[path.length-1]);hand.add(tip);
       };
@@ -469,7 +463,7 @@
       const desiredTargetX=player.position.x+facingX*targetDistance;
       const desiredTargetZ=player.position.z+facingZ*targetDistance;
       viewTarget.x=THREE.MathUtils.damp(viewTarget.x,desiredTargetX,2.8,dt);
-      viewTarget.y=THREE.MathUtils.damp(viewTarget.y,2.5,2.8,dt);
+      viewTarget.y=THREE.MathUtils.damp(viewTarget.y,2.0,2.8,dt);
       viewTarget.z=THREE.MathUtils.damp(viewTarget.z,desiredTargetZ,2.8,dt);
       camera.lookAt(viewTarget);
     }
