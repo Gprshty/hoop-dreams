@@ -450,7 +450,7 @@
       player.rotation.y=Math.atan2(-facingX,-facingZ);
       const followDistance=THREE.MathUtils.clamp(4.7+distanceAfterMove*.13,5.8,7.1);
       // A gentle shoulder offset keeps the player from reading as a flat rear-facing figure.
-      const sideX=-facingZ,sideZ=facingX,shoulderOffset=1.15;
+      const sideX=-facingZ,sideZ=facingX,shoulderOffset=2.35;
       const desiredCameraX=player.position.x-facingX*followDistance+sideX*shoulderOffset;
       const desiredCameraZ=player.position.z-facingZ*followDistance+sideZ*shoulderOffset;
       camera.position.x=THREE.MathUtils.damp(camera.position.x,desiredCameraX,2.4,dt);
