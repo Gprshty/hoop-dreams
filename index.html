@@ -181,7 +181,7 @@
     // A stylized human player with rounded anatomy, layered kit, and articulated hands.
     const player=new THREE.Group(); player.position.set(-2.95,0,4.2); scene.add(player);
     player.rotation.y=Math.atan2(-(hoopX-player.position.x),-(hoopZ-player.position.z));
-    const skin=mat('#dfaa80'), jersey=mat('#287bd0'), jerseyTrim=mat('#bfe5ff'), shorts=mat('#194c8b'), shoe=mat('#f1e8d9');
+    const skin=mat('#dfaa80'), jersey=mat('#287bd0'), jerseyTrim=mat('#85c8f5'), shorts=mat('#194c8b'), shoe=mat('#f1e8d9');
     const limb=(a,b,r,material,r2=r,parent=player)=>{
       const va=new THREE.Vector3(...a),vb=new THREE.Vector3(...b),delta=new THREE.Vector3().subVectors(vb,va);
       const radius=(r+r2)*.5;
@@ -192,7 +192,7 @@
     const torso=new THREE.Mesh(new THREE.LatheGeometry(torsoProfile,28),jersey);
     torso.position.set(0,.98,0);torso.castShadow=true;torso.receiveShadow=true;player.add(torso);
     for(const side of [-1,1]){
-      const shoulder=new THREE.Mesh(new THREE.SphereGeometry(.17,14,12),jersey);
+      const shoulder=new THREE.Mesh(new THREE.SphereGeometry(.14,16,14),jersey);
       shoulder.position.set(side*.31,1.73,0);shoulder.castShadow=true;player.add(shoulder);
       const ear=new THREE.Mesh(new THREE.SphereGeometry(.055,10,8),skin);
       ear.position.set(side*.225,2.25,0);ear.castShadow=true;player.add(ear);
@@ -271,7 +271,7 @@
     const frontName=new THREE.Mesh(new THREE.PlaneGeometry(.70,.175),nameMaterial);frontName.position.set(0,1.48,-.327);frontName.rotation.y=Math.PI;player.add(frontName);
     const initialDx=hoopX-player.position.x,initialDz=hoopZ-player.position.z,initialDistance=Math.hypot(initialDx,initialDz);
     const initialFaceX=initialDx/initialDistance,initialFaceZ=initialDz/initialDistance,initialSideX=-initialFaceZ,initialSideZ=initialFaceX;
-    camera.position.set(player.position.x-initialFaceX*5.5+initialSideX*4.2,3.55,player.position.z-initialFaceZ*5.5+initialSideZ*4.2);
+    camera.position.set(player.position.x-initialFaceX*5.5+initialSideX*2.1,3.55,player.position.z-initialFaceZ*5.5+initialSideZ*2.1);
 
     // Basketball with raised dark seams.
     const ballStart=new THREE.Vector3(-2.25,2.36,3.75);
@@ -462,7 +462,7 @@
       player.rotation.y=Math.atan2(-facingX,-facingZ);
       const followDistance=THREE.MathUtils.clamp(4.7+distanceAfterMove*.13,5.8,7.1);
       // A gentle shoulder offset keeps the player from reading as a flat rear-facing figure.
-      const sideX=-facingZ,sideZ=facingX,shoulderOffset=4.2;
+      const sideX=-facingZ,sideZ=facingX,shoulderOffset=2.1;
       const desiredCameraX=player.position.x-facingX*followDistance+sideX*shoulderOffset;
       const desiredCameraZ=player.position.z-facingZ*followDistance+sideZ*shoulderOffset;
       camera.position.x=THREE.MathUtils.damp(camera.position.x,desiredCameraX,2.4,dt);
