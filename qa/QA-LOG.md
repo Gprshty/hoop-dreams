@@ -31,6 +31,30 @@ Ready for owner · Live · Dropped
 
 -->
 
+## REQ-2: Behind-the-player view instead of side view
+
+- **Date:** 2026-12-05
+- **Requirement (owner's words):** "change perspective for gamer, player need to
+  be in front of the basket and gamer needs to see player first from playing
+  perpective and then basket, front view not side view"
+- **Owner decision before coding:** draw the back-view player in code (same blue
+  jersey, "PARMESHWAR" on the back, dark curly hair, white shoes, animated shot).
+- **Status:** In QA (round 1)
+- **Branch / PR:** claude/hoop-scored-end-message-yiq4g4
+
+**Acceptance criteria**
+
+| # | Criterion | Severity |
+|---|-----------|----------|
+| 1 | The camera is behind the player: the player is seen from behind in the foreground, facing the basket, and the basket is straight ahead in the distance (not a side view) | critical |
+| 2 | The player looks like the same character from behind: blue jersey and shorts with white trim, "PARMESHWAR" readable on the back, dark curly hair, white shoes | major |
+| 3 | Shooting is one smooth motion: crouch, jump with the ball over the head, release, follow-through, land; never two players or a jumping pose | critical |
+| 4 | The ball flies away from the player toward the basket, getting smaller with distance, and goes through the hoop on a good shot (in front of the net, behind the front of the rim) | major |
+| 5 | Controls still work: left/right moves, up/down aims, Space or tap shoots, hold to add power; aim guide shows where the ball will go | major |
+| 6 | "You hooped it!" shows on a make, "Nice try!" on a miss, the score goes up by 2 on a make | major |
+| 7 | The court reads as a real court in perspective (floor lines, paint, backboard and rim facing the camera) | minor |
+| 8 | The game loads and plays with no errors on desktop and phone, and the player and basket both fit on a phone screen | critical |
+
 ## REQ-1: Score bubble covers the title on phone
 
 - **Date:** 2026-12-05
