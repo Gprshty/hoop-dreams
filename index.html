@@ -256,7 +256,10 @@
     makeHand([.7,2.34,-.45]);
     makeHand([-.31,-.72,.05],true,leftArmPivot);
     const numberCanvas=document.createElement('canvas');numberCanvas.width=512;numberCanvas.height=128;
-    const numberCtx=numberCanvas.getContext('2d');numberCtx.textAlign='center';numberCtx.textBaseline='middle';numberCtx.font='900 100px system-ui';numberCtx.lineJoin='round';numberCtx.lineWidth=10;numberCtx.strokeStyle='#174c8c';numberCtx.strokeText('Preety',256,64);numberCtx.fillStyle='#fff8e8';numberCtx.fillText('Preety',256,64);
+    const jerseyName='PARMESHWAR';
+    const numberCtx=numberCanvas.getContext('2d');numberCtx.textAlign='center';numberCtx.textBaseline='middle';numberCtx.font='900 100px system-ui';
+    const nameFontSize=Math.min(100,470*100/numberCtx.measureText(jerseyName).width);
+    numberCtx.font=`900 ${nameFontSize}px system-ui`;numberCtx.lineJoin='round';numberCtx.lineWidth=8;numberCtx.strokeStyle='#174c8c';numberCtx.strokeText(jerseyName,256,64);numberCtx.fillStyle='#fff8e8';numberCtx.fillText(jerseyName,256,64);
     const numberTexture=new THREE.CanvasTexture(numberCanvas);numberTexture.colorSpace=THREE.SRGBColorSpace;
     const nameMaterial=new THREE.MeshBasicMaterial({map:numberTexture,transparent:true,side:THREE.DoubleSide});
     const backName=new THREE.Mesh(new THREE.PlaneGeometry(.70,.175),nameMaterial);backName.position.set(0,1.48,.327);player.add(backName);
