@@ -188,10 +188,10 @@
       const mesh=new THREE.Mesh(new THREE.CapsuleGeometry(radius,Math.max(.015,delta.length()-radius*2),5,12),material);
       mesh.position.copy(va).add(vb).multiplyScalar(.5);mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),delta.normalize());mesh.castShadow=true;parent.add(mesh);return mesh;
     };
-    const torsoProfile=[new THREE.Vector2(.28,0),new THREE.Vector2(.33,.08),new THREE.Vector2(.30,.27),new THREE.Vector2(.32,.48),new THREE.Vector2(.39,.70),new THREE.Vector2(.35,.76),new THREE.Vector2(.28,.82),new THREE.Vector2(.18,.86),new THREE.Vector2(.06,.88),new THREE.Vector2(0,.89)];
+    const torsoProfile=[new THREE.Vector2(.28,0),new THREE.Vector2(.33,.08),new THREE.Vector2(.30,.27),new THREE.Vector2(.32,.48),new THREE.Vector2(.39,.70),new THREE.Vector2(.35,.76),new THREE.Vector2(.28,.82),new THREE.Vector2(.18,.86),new THREE.Vector2(.13,.86)];
     const torso=new THREE.Mesh(new THREE.LatheGeometry(torsoProfile,28),jersey);
     torso.position.set(0,.98,0);torso.castShadow=true;torso.receiveShadow=true;player.add(torso);
-    const headGroup=new THREE.Group();headGroup.position.set(0,2.30,0);headGroup.rotation.y=-.85;player.add(headGroup);
+    const headGroup=new THREE.Group();headGroup.position.set(0,2.30,0);headGroup.rotation.y=-1.2;player.add(headGroup);
     for(const side of [-1,1]){
       const ear=new THREE.Mesh(new THREE.SphereGeometry(.047,12,10),skin);
       ear.position.set(side*.19,-.02,0);ear.castShadow=true;headGroup.add(ear);
@@ -297,7 +297,7 @@
     const chargeHud=document.querySelector('#charge-hud');
     const chargeFill=document.querySelector('#charge-fill');
     const chargeLabel=document.querySelector('.charge-label');
-    const viewTarget=new THREE.Vector3(0,2.55,-1.8);
+    const viewTarget=new THREE.Vector3(0,1.2,-1.8);
     let activeGesture=null;
     let gestureMotion={strafe:0,forward:0,until:0};
     let audioContext=null;
