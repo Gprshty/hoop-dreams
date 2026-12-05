@@ -184,11 +184,12 @@
     const skin=mat('#dfaa80'), jersey=mat('#e4513e'), shorts=mat('#263957'), shoe=mat('#f1e8d9');
     const limb=(a,b,r,material,r2=r)=>{
       const va=new THREE.Vector3(...a),vb=new THREE.Vector3(...b),delta=new THREE.Vector3().subVectors(vb,va);
-      const mesh=new THREE.Mesh(new THREE.CylinderGeometry(r2,r,delta.length(),12),material);
+      const radius=(r+r2)*.5;
+      const mesh=new THREE.Mesh(new THREE.CapsuleGeometry(radius,Math.max(.015,delta.length()-radius*2),5,12),material);
       mesh.position.copy(va).add(vb).multiplyScalar(.5);mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),delta.normalize());mesh.castShadow=true;player.add(mesh);return mesh;
     };
-    const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.32,.62,5,14),jersey);
-    torso.position.set(0,1.42,0);torso.castShadow=true;torso.receiveShadow=true;player.add(torso);
+    const torso=new THREE.Mesh(new THREE.SphereGeometry(1,28,22),jersey);
+    torso.scale.set(.37,.53,.245);torso.position.set(0,1.43,0);torso.castShadow=true;torso.receiveShadow=true;player.add(torso);
     for(const side of [-1,1]){
       const shoulder=new THREE.Mesh(new THREE.SphereGeometry(.17,14,12),jersey);
       shoulder.position.set(side*.31,1.73,0);shoulder.castShadow=true;player.add(shoulder);
@@ -199,7 +200,7 @@
     neck.position.set(0,2.02,0);neck.castShadow=true;player.add(neck);
     const shortsMesh=new THREE.Mesh(new THREE.CylinderGeometry(.34,.4,.42,14),shorts);
     shortsMesh.position.set(0,.84,0);shortsMesh.castShadow=true;player.add(shortsMesh);
-    const head=new THREE.Mesh(new THREE.SphereGeometry(.235,22,18),skin);head.position.set(0,2.27,0);head.castShadow=true;player.add(head);
+    const head=new THREE.Mesh(new THREE.SphereGeometry(.235,28,22),skin);head.scale.set(.94,1.08,.96);head.position.set(0,2.27,0);head.castShadow=true;player.add(head);
     const hair=new THREE.Mesh(new THREE.SphereGeometry(.242,22,12,0,Math.PI*2,0,Math.PI*.56),mat('#20283b'));
     hair.position.set(0,2.31,0);hair.castShadow=true;player.add(hair);
     // Friendly face and soft hairline make the player read as a person from the court-side view.
@@ -207,6 +208,7 @@
     for(const x of [-.083,.083]){
       const eye=new THREE.Mesh(new THREE.SphereGeometry(.034,14,12),eyeWhite);eye.position.set(x,2.285,-.205);eye.scale.set(1,.9,.48);player.add(eye);
       const pupil=new THREE.Mesh(new THREE.SphereGeometry(.016,12,10),iris);pupil.position.set(x,2.282,-.222);player.add(pupil);
+      const brow=new THREE.Mesh(new THREE.CapsuleGeometry(.009,.052,3,8),faceDetail);brow.position.set(x,2.337,-.203);brow.rotation.z=x<0?.12:-.12;player.add(brow);
     }
     const nose=new THREE.Mesh(new THREE.SphereGeometry(.036,12,10),skin);nose.position.set(0,2.235,-.23);nose.scale.set(.7,.72,.7);player.add(nose);
     const smileCurve=new THREE.CatmullRomCurve3([new THREE.Vector3(-.045,2.195,-.207),new THREE.Vector3(0,2.18,-.223),new THREE.Vector3(.045,2.195,-.207)]);
@@ -257,11 +259,12 @@
     }
     makeHand([.7,2.34,-.45]);
     makeHand([-.65,1.01,.05],true);
-    const numberCanvas=document.createElement('canvas');numberCanvas.width=128;numberCanvas.height=128;
-    const numberCtx=numberCanvas.getContext('2d');numberCtx.fillStyle='#fff2df';numberCtx.font='900 86px system-ui';numberCtx.textAlign='center';numberCtx.textBaseline='middle';numberCtx.fillText('23',64,66);
+    const numberCanvas=document.createElement('canvas');numberCanvas.width=320;numberCanvas.height=96;
+    const numberCtx=numberCanvas.getContext('2d');numberCtx.fillStyle='#fff2df';numberCtx.font='900 62px system-ui';numberCtx.textAlign='center';numberCtx.textBaseline='middle';numberCtx.fillText('Preety',160,49);
     const numberTexture=new THREE.CanvasTexture(numberCanvas);numberTexture.colorSpace=THREE.SRGBColorSpace;
-    const number=new THREE.Mesh(new THREE.PlaneGeometry(.39,.36),new THREE.MeshBasicMaterial({map:numberTexture,transparent:true,side:THREE.DoubleSide}));
-    number.position.set(0,1.45,.315);player.add(number);
+    const nameMaterial=new THREE.MeshBasicMaterial({map:numberTexture,transparent:true,side:THREE.DoubleSide});
+    const backName=new THREE.Mesh(new THREE.PlaneGeometry(.66,.20),nameMaterial);backName.position.set(0,1.48,.239);player.add(backName);
+    const frontName=new THREE.Mesh(new THREE.PlaneGeometry(.66,.20),nameMaterial);frontName.position.set(0,1.48,-.239);frontName.rotation.y=Math.PI;player.add(frontName);
 
     // Basketball with raised dark seams.
     const ballStart=new THREE.Vector3(-2.25,2.36,3.75);
