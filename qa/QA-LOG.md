@@ -38,7 +38,7 @@ Ready for owner · Live · Dropped
   covers the "2D COURTSIDE · PARMESHWAR'S SHOOTAROUND" title at the top of the
   court. Fix it so they don't overlap."
 - **Status:** Ready for owner
-- **Branch / PR:** claude/hoop-scored-end-message-yiq4g4
+- **Branch / PR:** https://github.com/Gprshty/hoop-dreams/pull/4
 
 **Acceptance criteria**
 
