@@ -203,6 +203,7 @@
         // exact point of release until the ball has finished its flight.
         playerTargetX=shotPlayerX;
         keys.clear();
+        clearPlayerLayers();
         const plan=shotPlan(shotPlayerX);
         ball={playerX:shotPlayerX,x:plan.start.x,y:plan.start.y,vx:plan.vx,vy:plan.vy,gravity:plan.gravity,prevY:plan.start.y,elapsed:0,resolved:false,made:false,flight:plan.flight};
         pose='shoot';
@@ -286,6 +287,13 @@
 
       const nameAnchors=[{x:.50,y:.42},{x:.52,y:.42},{x:.50,y:.40}];
       let renderedPose=-1;
+      function clearPlayerLayers(){
+        // Reset both backing stores at action boundaries so a prior run frame
+        // cannot survive under the follow-through pose.
+        canvas.width=Math.round(cssW*dpr);canvas.height=Math.round(cssH*dpr);
+        ctx.setTransform(dpr,0,0,dpr,0,0);
+        playerCanvas.width=1;playerCanvas.height=1;renderedPose=-1;
+      }
       function drawPlayer(now){
         if(!artReady)return;
         const frameIndex=pose==='shoot'?2:pose==='run'?1:0;
@@ -393,7 +401,7 @@
           }
           if(ball.elapsed>4||ball.doneAt&&now-ball.doneAt>650||ball.resolved&&now-ball.resolvedAt>850){
             playerX=ball.playerX;playerTargetX=ball.playerX;
-            ball=null;pose='idle';keys.clear();power=80;updateReadouts();
+            ball=null;pose='idle';keys.clear();clearPlayerLayers();power=80;updateReadouts();
           }
         }
       }
