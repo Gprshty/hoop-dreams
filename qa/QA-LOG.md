@@ -13,7 +13,7 @@ Ready for owner · Live · Dropped
 
 - **Date:** YYYY-MM-DD
 - **Requirement (owner's words):** "..."
-- **Status:** In QA (round 1)
+- **Status:** In development
 - **Branch / PR:** ...
 
 **Acceptance criteria**
