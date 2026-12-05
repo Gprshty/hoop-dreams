@@ -50,7 +50,7 @@
     <section class="stage" aria-label="Two-dimensional basketball game">
       <canvas id="game" aria-label="2D basketball game. Move with left and right arrows, aim with up and down arrows, and shoot with Space. On touch screens, swipe to move or aim and tap to shoot."></canvas>
       <div class="scene-label">2D COURTSIDE · PARMESHWAR'S SHOOTAROUND</div>
-      <div id="toast" class="toast" role="status">You scored a basket! Rock on!</div>
+      <div id="toast" class="toast" role="status">You hooped it!</div>
       <div id="charge-hud" class="charge-hud" aria-hidden="true"><span class="charge-label">HOLD · RELEASE TO SHOOT</span><div class="charge-track"><div id="charge-fill" class="charge-fill"></div></div></div>
       <div id="load-error" hidden>Couldn't load the player art. Refresh the page to try again.</div>
     </section>
@@ -113,8 +113,10 @@
         const pixels=stripCtx.getImageData(0,0,strip.width,strip.height).data;
         const found=[];
         for(let frame=0;frame<3;frame++){
-          let minX=sw,maxX=0,minY=sh,maxY=0;
+          // Each slot's bounds start from that slot's own edges, so a crop can
+          // never reach back into the previous pose on the sheet.
           const start=Math.round(frame*sw),end=Math.round((frame+1)*sw);
+          let minX=end,maxX=start,minY=sh,maxY=0;
           for(let y=0;y<sh;y++)for(let x=start;x<end;x++){
             if(pixels[(y*strip.width+x)*4+3]>18){
               minX=Math.min(minX,x);maxX=Math.max(maxX,x);minY=Math.min(minY,y);maxY=Math.max(maxY,y);
@@ -187,7 +189,7 @@
       function resolveShot(made){
         if(!ball||ball.resolved)return;
         ball.resolved=true;ball.resolvedAt=performance.now();ball.made=made;
-        if(made){score+=2;scoreEl.textContent=score;netPulse=1;showToast('You scored a basket! Rock on!');}
+        if(made){score+=2;scoreEl.textContent=score;netPulse=1;showToast('You hooped it!');}
         else{netPulse=.24;showToast('Nice try! Here comes another ball!');}
         playBlip(made);
       }
