@@ -180,7 +180,7 @@
 
     // A stylized human player with rounded anatomy, layered kit, and articulated hands.
     const player=new THREE.Group(); player.position.set(-2.95,0,4.2); scene.add(player);
-    player.rotation.y=Math.atan2(hoopX-player.position.x,player.position.z-hoopZ);
+    player.rotation.y=Math.atan2(-(hoopX-player.position.x),-(hoopZ-player.position.z));
     const skin=mat('#dfaa80'), jersey=mat('#e4513e'), shorts=mat('#263957'), shoe=mat('#f1e8d9');
     const limb=(a,b,r,material,r2=r)=>{
       const va=new THREE.Vector3(...a),vb=new THREE.Vector3(...b),delta=new THREE.Vector3().subVectors(vb,va);
@@ -202,6 +202,21 @@
     const head=new THREE.Mesh(new THREE.SphereGeometry(.235,22,18),skin);head.position.set(0,2.27,0);head.castShadow=true;player.add(head);
     const hair=new THREE.Mesh(new THREE.SphereGeometry(.242,22,12,0,Math.PI*2,0,Math.PI*.56),mat('#20283b'));
     hair.position.set(0,2.31,0);hair.castShadow=true;player.add(hair);
+    // Friendly face and soft hairline make the player read as a person from the court-side view.
+    const eyeWhite=mat('#fff7e9',.38),iris=mat('#34251f',.4),faceDetail=mat('#8d4f3b');
+    for(const x of [-.083,.083]){
+      const eye=new THREE.Mesh(new THREE.SphereGeometry(.034,14,12),eyeWhite);eye.position.set(x,2.285,-.205);eye.scale.set(1,.9,.48);player.add(eye);
+      const pupil=new THREE.Mesh(new THREE.SphereGeometry(.016,12,10),iris);pupil.position.set(x,2.282,-.222);player.add(pupil);
+    }
+    const nose=new THREE.Mesh(new THREE.SphereGeometry(.036,12,10),skin);nose.position.set(0,2.235,-.23);nose.scale.set(.7,.72,.7);player.add(nose);
+    const smileCurve=new THREE.CatmullRomCurve3([new THREE.Vector3(-.045,2.195,-.207),new THREE.Vector3(0,2.18,-.223),new THREE.Vector3(.045,2.195,-.207)]);
+    player.add(new THREE.Mesh(new THREE.TubeGeometry(smileCurve,12,.008,6,false),faceDetail));
+    const collar=new THREE.Mesh(new THREE.TorusGeometry(.145,.025,8,24),mat('#f8c77a'));
+    collar.position.set(0,1.82,0);collar.rotation.x=Math.PI/2;player.add(collar);
+    for(const side of [-1,1]){
+      const stripe=box(player,[.035,.35,.022],[side*.282,1.35,.18],mat('#ffd078'),false,false);
+      stripe.rotation.z=side*-.08;
+    }
     const leftLeg=limb([-.2,.68,0],[-.22,.38,-.02],.145,shorts,.125);
     limb([-.22,.38,-.02],[-.25,.12,.04],.105,skin,.083);
     const rightLeg=limb([.2,.68,0],[.22,.38,0],.145,shorts,.125);
@@ -432,10 +447,12 @@
       const distanceAfterMove=Math.max(.1,Math.hypot(hoopX-player.position.x,hoopZ-player.position.z));
       const facingX=(hoopX-player.position.x)/distanceAfterMove;
       const facingZ=(hoopZ-player.position.z)/distanceAfterMove;
-      player.rotation.y=Math.atan2(facingX,-facingZ);
+      player.rotation.y=Math.atan2(-facingX,-facingZ);
       const followDistance=THREE.MathUtils.clamp(4.7+distanceAfterMove*.13,5.8,7.1);
-      const desiredCameraX=player.position.x-facingX*followDistance;
-      const desiredCameraZ=player.position.z-facingZ*followDistance;
+      // A gentle shoulder offset keeps the player from reading as a flat rear-facing figure.
+      const sideX=-facingZ,sideZ=facingX,shoulderOffset=1.15;
+      const desiredCameraX=player.position.x-facingX*followDistance+sideX*shoulderOffset;
+      const desiredCameraZ=player.position.z-facingZ*followDistance+sideZ*shoulderOffset;
       camera.position.x=THREE.MathUtils.damp(camera.position.x,desiredCameraX,2.4,dt);
       camera.position.y=THREE.MathUtils.damp(camera.position.y,player.position.y+3.55,2.4,dt);
       camera.position.z=THREE.MathUtils.damp(camera.position.z,desiredCameraZ,2.4,dt);
