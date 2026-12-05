@@ -79,7 +79,7 @@
       const errorBox=document.querySelector('#load-error');
 
       const sheet=new Image();
-      let frames=[],artReady=false;
+      let frames=[],playerFrames=[],artReady=false;
       fetch('assets/player-sheet.b64').then(response=>{
         if(!response.ok)throw new Error('player art missing');
         return response.text();
@@ -90,7 +90,15 @@
       }).catch(()=>{errorBox.hidden=false;});
       sheet.onload=()=>{
         frames=scanSpriteFrames(sheet);
-        artReady=frames.length===3;
+        // Give each action its own isolated canvas so a pose can never include
+        // pixels from a neighboring sprite on the sheet.
+        playerFrames=frames.map(frame=>{
+          const isolated=document.createElement('canvas');
+          isolated.width=frame.w;isolated.height=frame.h;
+          isolated.getContext('2d').drawImage(sheet,frame.x,frame.y,frame.w,frame.h,0,0,frame.w,frame.h);
+          return isolated;
+        });
+        artReady=playerFrames.length===3;
         if(!artReady)errorBox.hidden=false;
         resize();
       };
@@ -186,6 +194,10 @@
         if(ball||!artReady)return;
         unlockAudio();
         const shotPlayerX=playerX;
+        // Stop any in-progress movement here. The shooter stays rooted at the
+        // exact point of release until the ball has finished its flight.
+        playerTargetX=shotPlayerX;
+        keys.clear();
         const plan=shotPlan(shotPlayerX);
         ball={playerX:shotPlayerX,x:plan.start.x,y:plan.start.y,vx:plan.vx,vy:plan.vy,gravity:plan.gravity,prevY:plan.start.y,elapsed:0,resolved:false,made:false,flight:plan.flight};
         pose='shoot';
@@ -270,15 +282,16 @@
       const nameAnchors=[{x:.50,y:.42},{x:.52,y:.42},{x:.50,y:.40}];
       function drawPlayer(now){
         if(!artReady)return;
-        const frameIndex=ball?'shoot':(Math.abs(playerX-playerTargetX)>2?'run':'idle');
-        const frame=frames[frameIndex==='idle'?0:frameIndex==='run'?1:2];
+        const frameIndex=pose==='shoot'?2:pose==='run'?1:0;
+        const frame=frames[frameIndex];
         const h=playerHeight(),w=h*frame.w/frame.h;
         const renderX=ball?ball.playerX:playerX;
         const x=renderX-w/2,y=floorY()-h;
-        const bob=frameIndex==='idle'?Math.sin(now*.004)*1.2:0;
-        ctx.drawImage(sheet,frame.x,frame.y,frame.w,frame.h,x,y+bob,w,h);
+        const bob=frameIndex===0?Math.sin(now*.004)*1.2:0;
+        // There is exactly one actor draw per frame; only its isolated pose changes.
+        ctx.drawImage(playerFrames[frameIndex],x,y+bob,w,h);
         // Jersey lettering is painted directly onto the shirt, not baked into an image.
-        const anchor=nameAnchors[frameIndex==='idle'?0:frameIndex==='run'?1:2];
+        const anchor=nameAnchors[frameIndex];
         const fontSize=clamp(h*.034,10,17);
         ctx.save();
         ctx.font=`900 ${fontSize}px system-ui, sans-serif`;
@@ -344,6 +357,7 @@
           if(keys.has('arrowup')||keys.has('w'))aim=clamp(aim+.32, -10,18);
           if(keys.has('arrowdown')||keys.has('s'))aim=clamp(aim-.32, -10,18);
           playerX+=(playerTargetX-playerX)*(1-Math.exp(-10*dt));
+          pose=Math.abs(playerX-playerTargetX)>2?'run':'idle';
         }
         if(activeGesture){
           const held=now-activeGesture.started;
@@ -365,7 +379,8 @@
             if(Math.abs(ball.vy)<85||ball.elapsed>3.4)ball.doneAt=now;
           }
           if(ball.elapsed>4||ball.doneAt&&now-ball.doneAt>650||ball.resolved&&now-ball.resolvedAt>850){
-            ball=null;pose='idle';power=80;updateReadouts();
+            playerX=ball.playerX;playerTargetX=ball.playerX;
+            ball=null;pose='idle';keys.clear();power=80;updateReadouts();
           }
         }
       }
@@ -375,6 +390,7 @@
       }
 
       function beginGesture(id,x,y){
+        if(ball)return;
         activeGesture={id,x,y,lastX:x,lastY:y,startTargetX:playerTargetX,startAim:aim,started:performance.now(),moved:false};
       }
       function endGesture(id,x,y,cancelled=false){
