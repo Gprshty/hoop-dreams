@@ -1,0 +1,26 @@
+{
+  "name": "req2-backview-miss",
+  "viewports": ["phone", "desktop"],
+  "steps": [
+    { "wait": 1500 },
+    { "swipe": [[0.5, 0.35], [0.5, 0.85]] },
+    { "wait": 300 },
+    { "shot": "01-aim-low" },
+    { "tap": [0.5, 0.6] },
+    { "burst": "02-low-shot", "count": 24, "every": 60 },
+    { "wait": 2000 },
+    { "swipe": [[0.5, 0.35], [0.5, 0.85]] },
+    { "wait": 300 },
+    { "hold": [0.5, 0.6], "ms": 1900 },
+    { "burst": "03-low-max-shot", "count": 24, "every": 60 },
+    { "wait": 2000 },
+    { "swipe": [[0.5, 0.6], [0.95, 0.6]] },
+    { "swipe": [[0.5, 0.75], [0.5, 0.25]] },
+    { "wait": 300 },
+    { "shot": "04-right-high" },
+    { "hold": [0.5, 0.6], "ms": 1900 },
+    { "burst": "05-right-high-max", "count": 24, "every": 60 },
+    { "wait": 1500 },
+    { "shot": "06-after" }
+  ]
+}

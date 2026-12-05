@@ -31,13 +31,59 @@ Ready for owner · Live · Dropped
 
 -->
 
+## REQ-2: Behind-the-player view instead of side view
+
+- **Date:** 2026-12-05
+- **Requirement (owner's words):** "change perspective for gamer, player need to
+  be in front of the basket and gamer needs to see player first from playing
+  perpective and then basket, front view not side view"
+- **Owner decision before coding:** draw the back-view player in code (same blue
+  jersey, "PARMESHWAR" on the back, dark curly hair, white shoes, animated shot).
+- **Status:** Ready for owner
+- **Branch / PR:** https://github.com/Gprshty/hoop-dreams/pull/5
+
+**Acceptance criteria**
+
+| # | Criterion | Severity |
+|---|-----------|----------|
+| 1 | The camera is behind the player: the player is seen from behind in the foreground, facing the basket, and the basket is straight ahead in the distance (not a side view) | critical |
+| 2 | The player looks like the same character from behind: blue jersey and shorts with white trim, "PARMESHWAR" readable on the back, dark curly hair, white shoes | major |
+| 3 | Shooting is one smooth motion: crouch, jump with the ball over the head, release, follow-through, land; never two players or a jumping pose | critical |
+| 4 | The ball flies away from the player toward the basket, getting smaller with distance, and goes through the hoop on a good shot (in front of the net, behind the front of the rim) | major |
+| 5 | Controls still work: left/right moves, up/down aims, Space or tap shoots, hold to add power; aim guide shows where the ball will go | major |
+| 6 | "You hooped it!" shows on a make, "Nice try!" on a miss, the score goes up by 2 on a make | major |
+| 7 | The court reads as a real court in perspective (floor lines, paint, backboard and rim facing the camera) | minor |
+| 8 | The game loads and plays with no errors on desktop and phone, and the player and basket both fit on a phone screen | critical |
+
+**Development:** rewrote the game script in `index.html`. The camera now
+stands behind the shooter; court, hoop and ball are laid out in 3D and
+projected. The shooter is drawn in code from behind with a dribble, side-step
+and a single crouch → jump → release → follow-through → land shot.
+
+**Round 1 — AGREED — 100%** (17/17 weight)
+
+| # | Result | QA note | Developer response |
+|---|--------|---------|--------------------|
+| 1–8 | PASS | Behind-the-player view from left, center and right; character matches; one player in every frame of the shot; ball shrinks and drops through the net; makes, rim/board misses and short misses work; score 0 → 2 → 4; no errors; player and board fit on phone. | — |
+
+Extra findings (not scored), left as possible follow-ups for the owner:
+- The AIM readout doesn't update while holding Up/Down on a keyboard (it did not before this change either).
+- The aim guide doesn't show extra power while charging.
+- Misses are harder to get than expected: many off-aim shots still go in off the backboard.
+- On phone, during the gather the ball briefly overlaps the back of the head.
+- On phone the message bubble sits just above the backboard with a few pixels to spare.
+- Labels still say "2D" ("Hoop Dreams 2D", "2D COURTSIDE", page title).
+
+**Hand-off:** final score 100%, no minor differences. Waiting for the owner to
+play it and decide whether to merge.
+
 ## REQ-1: Score bubble covers the title on phone
 
 - **Date:** 2026-12-05
 - **Requirement (owner's words):** "On phone, the "You hooped it!" score bubble
   covers the "2D COURTSIDE · PARMESHWAR'S SHOOTAROUND" title at the top of the
   court. Fix it so they don't overlap."
-- **Status:** Ready for owner
+- **Status:** Live
 - **Branch / PR:** https://github.com/Gprshty/hoop-dreams/pull/4
 
 **Acceptance criteria**
@@ -65,7 +111,7 @@ wraps to two lines and touches the bubble (0px gap, no overlap). Wider phones
 have a 12px gap. Left as a possible follow-up for the owner.
 
 **Hand-off:** final score 100%, no minor differences. PR: see Branch / PR.
-Waiting for the owner to play it and decide whether to merge.
+Owner approved; merged to main on 2026-12-05 and live.
 
 ## REQ-0: Set up the developer → QA workflow
 
