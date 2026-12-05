@@ -113,8 +113,10 @@
         const pixels=stripCtx.getImageData(0,0,strip.width,strip.height).data;
         const found=[];
         for(let frame=0;frame<3;frame++){
-          let minX=sw,maxX=0,minY=sh,maxY=0;
+          // Each slot's bounds start from that slot's own edges, so a crop can
+          // never reach back into the previous pose on the sheet.
           const start=Math.round(frame*sw),end=Math.round((frame+1)*sw);
+          let minX=end,maxX=start,minY=sh,maxY=0;
           for(let y=0;y<sh;y++)for(let x=start;x<end;x++){
             if(pixels[(y*strip.width+x)*4+3]>18){
               minX=Math.min(minX,x);maxX=Math.max(maxX,x);minY=Math.min(minY,y);maxY=Math.max(maxY,y);
