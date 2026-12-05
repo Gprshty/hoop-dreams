@@ -20,7 +20,8 @@
     .stage{position:relative;height:min(61vw,620px);min-height:370px;overflow:hidden;border:1px solid #ffffff30;border-radius:20px;background:#141b2b;box-shadow:0 28px 80px #0008;isolation:isolate}
     #game{display:block;width:100%;height:100%;outline:none;touch-action:none}
     .scene-label{position:absolute;left:16px;top:14px;pointer-events:none;color:#edf3f2bb;font-size:10px;font-weight:850;letter-spacing:.16em;text-shadow:0 2px 8px #000}
-    .toast{position:absolute;top:16px;left:50%;max-width:calc(100% - 28px);transform:translate(-50%,-8px);padding:10px 16px;border:1px solid #ffffff50;border-radius:999px;background:#111a2be8;color:#fff;font-weight:900;font-size:clamp(11px,2vw,15px);letter-spacing:.025em;text-align:center;opacity:0;transition:opacity .18s,transform .18s;pointer-events:none;white-space:nowrap}
+    /* Sits below the scene title so the two never overlap on narrow screens. */
+    .toast{position:absolute;top:38px;left:50%;max-width:calc(100% - 28px);transform:translate(-50%,-8px);padding:10px 16px;border:1px solid #ffffff50;border-radius:999px;background:#111a2be8;color:#fff;font-weight:900;font-size:clamp(11px,2vw,15px);letter-spacing:.025em;text-align:center;opacity:0;transition:opacity .18s,transform .18s;pointer-events:none;white-space:nowrap}
     .toast.show{opacity:1;transform:translate(-50%,0)}
     .hud{display:flex;justify-content:space-between;align-items:center;gap:14px;margin:12px 3px 0}
     .key-list{display:flex;flex-wrap:wrap;gap:8px 17px;color:#c4cad5;font-size:12px}

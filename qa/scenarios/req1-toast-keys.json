@@ -1,0 +1,14 @@
+{
+  "name": "req1-toast-keys",
+  "viewports": ["desktop"],
+  "steps": [
+    { "wait": 1500 },
+    { "press": "Space" },
+    { "burst": "01-make", "count": 16, "every": 150 },
+    { "wait": 2000 },
+    { "shot": "02-faded" },
+    { "press": "ArrowUp", "hold": 1500 },
+    { "press": "Space" },
+    { "burst": "03-miss", "count": 16, "every": 150 }
+  ]
+}
