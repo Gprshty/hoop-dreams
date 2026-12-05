@@ -135,13 +135,14 @@
       function floorY(){return cssH*.83;}
       function hoopX(){return cssW*.79;}
       function rimY(){return cssH*.33;}
-      function playerHeight(){return clamp(cssH*.72,250,390);}
-      function startPoint(){
+      // Keep the character in scale with the whole court on both phones and desktop.
+      function playerHeight(){return clamp(cssH*.35,132,220);}
+      function startPoint(centerX=playerX){
         const h=playerHeight();
-        return {x:playerX+h*.16,y:floorY()-h*.52};
+        return {x:centerX+h*.16,y:floorY()-h*.52};
       }
-      function shotPlan(){
-        const start=startPoint(),targetX=hoopX(),targetY=rimY()+2;
+      function shotPlan(centerX=playerX){
+        const start=startPoint(centerX),targetX=hoopX(),targetY=rimY()+2;
         const distance=Math.max(80,targetX-start.x);
         const flight=1.0+distance/cssW*.24;
         const gravity=cssH*1.28;
@@ -184,8 +185,9 @@
       function shoot(){
         if(ball||!artReady)return;
         unlockAudio();
-        const plan=shotPlan();
-        ball={x:plan.start.x,y:plan.start.y,vx:plan.vx,vy:plan.vy,gravity:plan.gravity,prevY:plan.start.y,elapsed:0,resolved:false,made:false,flight:plan.flight};
+        const shotPlayerX=playerX;
+        const plan=shotPlan(shotPlayerX);
+        ball={playerX:shotPlayerX,x:plan.start.x,y:plan.start.y,vx:plan.vx,vy:plan.vy,gravity:plan.gravity,prevY:plan.start.y,elapsed:0,resolved:false,made:false,flight:plan.flight};
         pose='shoot';
       }
       function reset(){
@@ -271,7 +273,8 @@
         const frameIndex=ball?'shoot':(Math.abs(playerX-playerTargetX)>2?'run':'idle');
         const frame=frames[frameIndex==='idle'?0:frameIndex==='run'?1:2];
         const h=playerHeight(),w=h*frame.w/frame.h;
-        const x=playerX-w/2,y=floorY()-h;
+        const renderX=ball?ball.playerX:playerX;
+        const x=renderX-w/2,y=floorY()-h;
         const bob=frameIndex==='idle'?Math.sin(now*.004)*1.2:0;
         ctx.drawImage(sheet,frame.x,frame.y,frame.w,frame.h,x,y+bob,w,h);
         // Jersey lettering is painted directly onto the shirt, not baked into an image.
@@ -314,6 +317,9 @@
 
       function drawScene(now){
         ctx.setTransform(dpr,0,0,dpr,0,0);
+        // Clear the previous frame before painting the scene. This keeps only the
+        // current player pose visible after a shot or a movement change.
+        ctx.clearRect(0,0,cssW,cssH);
         drawBackground(now);
         drawHoop(now);
         drawAimGuide();
@@ -331,12 +337,14 @@
 
       function update(dt,now){
         const move=(keys.has('arrowright')||keys.has('d')?1:0)-(keys.has('arrowleft')||keys.has('a')?1:0);
-        if(move){
+        if(move&&!ball){
           playerTargetX=clamp(playerTargetX+move*cssW*.46*dt,cssW*.16,cssW*.62);
         }
-        if(keys.has('arrowup')||keys.has('w'))aim=clamp(aim+.32, -10,18);
-        if(keys.has('arrowdown')||keys.has('s'))aim=clamp(aim-.32, -10,18);
-        playerX+=(playerTargetX-playerX)*(1-Math.exp(-10*dt));
+        if(!ball){
+          if(keys.has('arrowup')||keys.has('w'))aim=clamp(aim+.32, -10,18);
+          if(keys.has('arrowdown')||keys.has('s'))aim=clamp(aim-.32, -10,18);
+          playerX+=(playerTargetX-playerX)*(1-Math.exp(-10*dt));
+        }
         if(activeGesture){
           const held=now-activeGesture.started;
           if(held>240&&!activeGesture.moved)holdCharge=clamp((held-240)/1500,0,1);
@@ -367,18 +375,15 @@
       }
 
       function beginGesture(id,x,y){
-        activeGesture={id,x,y,started:performance.now(),moved:false};
+        activeGesture={id,x,y,lastX:x,lastY:y,startTargetX:playerTargetX,startAim:aim,started:performance.now(),moved:false};
       }
       function endGesture(id,x,y,cancelled=false){
         if(!activeGesture||activeGesture.id!==id)return;
         const g=activeGesture,dx=x-g.x,dy=y-g.y,distance=Math.hypot(dx,dy),held=performance.now()-g.started;
         activeGesture=null;holdCharge=0;chargeFill.style.width='0%';
         if(cancelled)return;
-        if(distance>28){
-          if(Math.abs(dx)>Math.abs(dy))playerTargetX=clamp(playerTargetX+Math.sign(dx)*cssW*.105,cssW*.16,cssW*.62);
-          else aim=clamp(aim+(dy<0?4:-4),-10,18);
-          updateReadouts();
-        }else{
+        if(ball)return;
+        if(!g.moved&&distance<=22){
           if(held>240)power=clamp(power+(100-power)*clamp((held-240)/1500,0,1),65,100);
           updateReadouts();shoot();
         }
@@ -386,7 +391,17 @@
       canvas.addEventListener('pointerdown',e=>{e.preventDefault();beginGesture(e.pointerId,e.clientX,e.clientY);if(canvas.setPointerCapture)canvas.setPointerCapture(e.pointerId);});
       canvas.addEventListener('pointerup',e=>endGesture(e.pointerId,e.clientX,e.clientY));
       canvas.addEventListener('pointercancel',e=>endGesture(e.pointerId,e.clientX,e.clientY,true));
-      canvas.addEventListener('pointermove',e=>{if(activeGesture&&Math.hypot(e.clientX-activeGesture.x,e.clientY-activeGesture.y)>28)activeGesture.moved=true;});
+      canvas.addEventListener('pointermove',e=>{
+        if(!activeGesture||activeGesture.id!==e.pointerId)return;
+        const dx=e.clientX-activeGesture.lastX,dy=e.clientY-activeGesture.lastY;
+        activeGesture.lastX=e.clientX;activeGesture.lastY=e.clientY;
+        const totalX=e.clientX-activeGesture.x,totalY=e.clientY-activeGesture.y;
+        if(Math.hypot(totalX,totalY)>22)activeGesture.moved=true;
+        if(ball||!activeGesture.moved)return;
+        if(Math.abs(totalX)>=Math.abs(totalY))playerTargetX=clamp(activeGesture.startTargetX+totalX*1.4,cssW*.16,cssW*.62);
+        else aim=clamp(activeGesture.startAim-totalY*.16,-10,18);
+        updateReadouts();
+      });
       window.addEventListener('keydown',e=>{
         const k=e.key.toLowerCase();
         if(['arrowleft','arrowright','arrowup','arrowdown',' ','w','a','s','d'].includes(k))e.preventDefault();
