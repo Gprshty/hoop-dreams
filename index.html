@@ -192,28 +192,25 @@
     const torso=new THREE.Mesh(new THREE.LatheGeometry(torsoProfile,28),jersey);
     torso.position.set(0,.98,0);torso.castShadow=true;torso.receiveShadow=true;player.add(torso);
     for(const side of [-1,1]){
-      const shoulder=new THREE.Mesh(new THREE.SphereGeometry(.14,16,14),jersey);
-      shoulder.position.set(side*.31,1.73,0);shoulder.castShadow=true;player.add(shoulder);
-      const ear=new THREE.Mesh(new THREE.SphereGeometry(.055,10,8),skin);
-      ear.position.set(side*.225,2.25,0);ear.castShadow=true;player.add(ear);
+      const ear=new THREE.Mesh(new THREE.SphereGeometry(.047,12,10),skin);
+      ear.position.set(side*.19,2.28,0);ear.castShadow=true;player.add(ear);
     }
-    const neck=new THREE.Mesh(new THREE.CylinderGeometry(.105,.12,.2,12),skin);
+    const neck=new THREE.Mesh(new THREE.CapsuleGeometry(.092,.12,5,14),skin);
     neck.position.set(0,2.02,0);neck.castShadow=true;player.add(neck);
     const shortsMesh=new THREE.Mesh(new THREE.SphereGeometry(1,24,16),shorts);
     shortsMesh.scale.set(.35,.19,.22);shortsMesh.position.set(0,.84,0);shortsMesh.castShadow=true;player.add(shortsMesh);
-    const waistBand=new THREE.Mesh(new THREE.TorusGeometry(.31,.027,8,28),jerseyTrim);waistBand.position.set(0,.94,0);waistBand.rotation.x=Math.PI/2;player.add(waistBand);
-    const head=new THREE.Mesh(new THREE.SphereGeometry(.235,28,22),skin);head.scale.set(.94,1.08,.96);head.position.set(0,2.27,0);head.castShadow=true;player.add(head);
-    const hair=new THREE.Mesh(new THREE.SphereGeometry(.242,24,14,0,Math.PI*2,0,Math.PI*.43),mat('#20283b'));
+    const head=new THREE.Mesh(new THREE.SphereGeometry(.198,28,22),skin);head.scale.set(.96,1.07,.96);head.position.set(0,2.30,0);head.castShadow=true;player.add(head);
+    const hair=new THREE.Mesh(new THREE.SphereGeometry(.204,24,14,0,Math.PI*2,0,Math.PI*.43),mat('#20283b'));
     hair.position.set(0,2.34,0);hair.castShadow=true;player.add(hair);
     // Friendly face and soft hairline make the player read as a person from the court-side view.
     const eyeWhite=mat('#fff7e9',.38),iris=mat('#34251f',.4),faceDetail=mat('#8d4f3b');
-    for(const x of [-.083,.083]){
-      const eye=new THREE.Mesh(new THREE.SphereGeometry(.034,14,12),eyeWhite);eye.position.set(x,2.285,-.205);eye.scale.set(1,.9,.48);player.add(eye);
-      const pupil=new THREE.Mesh(new THREE.SphereGeometry(.016,12,10),iris);pupil.position.set(x,2.282,-.222);player.add(pupil);
-      const brow=new THREE.Mesh(new THREE.CapsuleGeometry(.009,.052,3,8),faceDetail);brow.position.set(x,2.337,-.203);brow.rotation.z=x<0?.12:-.12;player.add(brow);
+    for(const x of [-.07,.07]){
+      const eye=new THREE.Mesh(new THREE.SphereGeometry(.027,14,12),eyeWhite);eye.position.set(x,2.315,-.183);eye.scale.set(1,.9,.48);player.add(eye);
+      const pupil=new THREE.Mesh(new THREE.SphereGeometry(.013,12,10),iris);pupil.position.set(x,2.312,-.202);player.add(pupil);
+      const brow=new THREE.Mesh(new THREE.CapsuleGeometry(.008,.043,3,8),faceDetail);brow.position.set(x,2.355,-.18);brow.rotation.z=x<0?.12:-.12;player.add(brow);
     }
-    const nose=new THREE.Mesh(new THREE.SphereGeometry(.036,12,10),skin);nose.position.set(0,2.235,-.23);nose.scale.set(.7,.72,.7);player.add(nose);
-    const smileCurve=new THREE.CatmullRomCurve3([new THREE.Vector3(-.045,2.195,-.207),new THREE.Vector3(0,2.18,-.223),new THREE.Vector3(.045,2.195,-.207)]);
+    const nose=new THREE.Mesh(new THREE.SphereGeometry(.03,12,10),skin);nose.position.set(0,2.265,-.202);nose.scale.set(.7,.72,.7);player.add(nose);
+    const smileCurve=new THREE.CatmullRomCurve3([new THREE.Vector3(-.038,2.225,-.182),new THREE.Vector3(0,2.213,-.198),new THREE.Vector3(.038,2.225,-.182)]);
     player.add(new THREE.Mesh(new THREE.TubeGeometry(smileCurve,12,.008,6,false),faceDetail));
     const collar=new THREE.Mesh(new THREE.TorusGeometry(.145,.025,8,24),jerseyTrim);
     collar.position.set(0,1.82,0);collar.rotation.x=Math.PI/2;player.add(collar);
@@ -226,11 +223,11 @@
     const rightLeg=limb([.2,.77,0],[.22,.49,0],.14,shorts,.125);
     limb([.22,.51,0],[.28,.12,.1],.105,skin,.083);
     for(const [x,z] of [[-.22,-.01],[.22,0]]){
-      const knee=new THREE.Mesh(new THREE.SphereGeometry(.095,14,12),skin);knee.position.set(x,.5,z);knee.castShadow=true;player.add(knee);
+      const knee=new THREE.Mesh(new THREE.SphereGeometry(.075,14,12),skin);knee.position.set(x,.5,z);knee.castShadow=true;player.add(knee);
     }
     const leftShoe=new THREE.Mesh(new THREE.SphereGeometry(.17,14,10),shoe);leftShoe.scale.set(1,.42,1.25);leftShoe.position.set(-.25,.09,.15);leftShoe.castShadow=true;player.add(leftShoe);
     const rightShoe=new THREE.Mesh(new THREE.SphereGeometry(.17,14,10),shoe);rightShoe.scale.set(1,.42,1.25);rightShoe.position.set(.3,.09,.2);rightShoe.castShadow=true;player.add(rightShoe);
-    const elbowJoint=(parent,position)=>{const joint=new THREE.Mesh(new THREE.SphereGeometry(.09,14,12),skin);joint.position.set(...position);joint.castShadow=true;parent.add(joint);};
+    const elbowJoint=(parent,position)=>{const joint=new THREE.Mesh(new THREE.SphereGeometry(.065,14,12),skin);joint.position.set(...position);joint.castShadow=true;parent.add(joint);};
     const leftArmPivot=new THREE.Group();leftArmPivot.position.set(-.34,1.73,0);player.add(leftArmPivot);
     limb([0,0,0],[-.21,-.43,-.05],.12,jersey,.10,leftArmPivot);elbowJoint(leftArmPivot,[-.21,-.43,-.05]);
     limb([-.21,-.43,-.05],[-.31,-.57,.05],.085,skin,.068,leftArmPivot);
@@ -468,7 +465,7 @@
       camera.position.x=THREE.MathUtils.damp(camera.position.x,desiredCameraX,2.4,dt);
       camera.position.y=THREE.MathUtils.damp(camera.position.y,player.position.y+3.55,2.4,dt);
       camera.position.z=THREE.MathUtils.damp(camera.position.z,desiredCameraZ,2.4,dt);
-      const targetDistance=Math.min(distanceAfterMove*.69,8.2);
+      const targetDistance=Math.min(distanceAfterMove*.52,7.0);
       const desiredTargetX=player.position.x+facingX*targetDistance;
       const desiredTargetZ=player.position.z+facingZ*targetDistance;
       viewTarget.x=THREE.MathUtils.damp(viewTarget.x,desiredTargetX,2.8,dt);
