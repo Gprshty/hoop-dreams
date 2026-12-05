@@ -1,0 +1,19 @@
+{
+  "name": "smoke",
+  "viewports": ["desktop", "phone"],
+  "steps": [
+    { "wait": 1500 },
+    { "shot": "01-loaded" },
+    { "press": "ArrowRight", "hold": 500 },
+    { "wait": 300 },
+    { "shot": "02-moved" },
+    { "press": "Space" },
+    { "burst": "03-shot", "count": 12, "every": 90 },
+    { "wait": 1500 },
+    { "shot": "04-after-shot" },
+    { "swipe": [[0.3, 0.6], [0.5, 0.6]] },
+    { "wait": 400 },
+    { "tap": [0.5, 0.6] },
+    { "burst": "05-tap-shot", "count": 8, "every": 120 }
+  ]
+}
