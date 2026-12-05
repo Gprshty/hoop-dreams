@@ -37,7 +37,7 @@ Ready for owner · Live · Dropped
 - **Requirement (owner's words):** "On phone, the "You hooped it!" score bubble
   covers the "2D COURTSIDE · PARMESHWAR'S SHOOTAROUND" title at the top of the
   court. Fix it so they don't overlap."
-- **Status:** Ready for owner
+- **Status:** Live
 - **Branch / PR:** https://github.com/Gprshty/hoop-dreams/pull/4
 
 **Acceptance criteria**
@@ -65,7 +65,7 @@ wraps to two lines and touches the bubble (0px gap, no overlap). Wider phones
 have a 12px gap. Left as a possible follow-up for the owner.
 
 **Hand-off:** final score 100%, no minor differences. PR: see Branch / PR.
-Waiting for the owner to play it and decide whether to merge.
+Owner approved; merged to main on 2026-12-05 and live.
 
 ## REQ-0: Set up the developer → QA workflow
 
