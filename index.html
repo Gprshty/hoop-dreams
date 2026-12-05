@@ -335,10 +335,10 @@
       }
 
       function drawScene(now){
+        // Recreate the backing store for each frame. This hard-clears every
+        // pixel before the scene and its single player pose are drawn.
+        canvas.width=Math.round(cssW*dpr);canvas.height=Math.round(cssH*dpr);
         ctx.setTransform(dpr,0,0,dpr,0,0);
-        // Clear the previous frame before painting the scene. This keeps only the
-        // current player pose visible after a shot or a movement change.
-        ctx.clearRect(0,0,cssW,cssH);
         drawBackground(now);
         drawHoop(now);
         drawAimGuide();
