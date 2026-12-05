@@ -39,8 +39,8 @@ Ready for owner · Live · Dropped
   perpective and then basket, front view not side view"
 - **Owner decision before coding:** draw the back-view player in code (same blue
   jersey, "PARMESHWAR" on the back, dark curly hair, white shoes, animated shot).
-- **Status:** In QA (round 1)
-- **Branch / PR:** claude/hoop-scored-end-message-yiq4g4
+- **Status:** Ready for owner
+- **Branch / PR:** PRLINK
 
 **Acceptance criteria**
 
@@ -54,6 +54,28 @@ Ready for owner · Live · Dropped
 | 6 | "You hooped it!" shows on a make, "Nice try!" on a miss, the score goes up by 2 on a make | major |
 | 7 | The court reads as a real court in perspective (floor lines, paint, backboard and rim facing the camera) | minor |
 | 8 | The game loads and plays with no errors on desktop and phone, and the player and basket both fit on a phone screen | critical |
+
+**Development:** rewrote the game script in `index.html`. The camera now
+stands behind the shooter; court, hoop and ball are laid out in 3D and
+projected. The shooter is drawn in code from behind with a dribble, side-step
+and a single crouch → jump → release → follow-through → land shot.
+
+**Round 1 — AGREED — 100%** (17/17 weight)
+
+| # | Result | QA note | Developer response |
+|---|--------|---------|--------------------|
+| 1–8 | PASS | Behind-the-player view from left, center and right; character matches; one player in every frame of the shot; ball shrinks and drops through the net; makes, rim/board misses and short misses work; score 0 → 2 → 4; no errors; player and board fit on phone. | — |
+
+Extra findings (not scored), left as possible follow-ups for the owner:
+- The AIM readout doesn't update while holding Up/Down on a keyboard (it did not before this change either).
+- The aim guide doesn't show extra power while charging.
+- Misses are harder to get than expected: many off-aim shots still go in off the backboard.
+- On phone, during the gather the ball briefly overlaps the back of the head.
+- On phone the message bubble sits just above the backboard with a few pixels to spare.
+- Labels still say "2D" ("Hoop Dreams 2D", "2D COURTSIDE", page title).
+
+**Hand-off:** final score 100%, no minor differences. Waiting for the owner to
+play it and decide whether to merge.
 
 ## REQ-1: Score bubble covers the title on phone
 
