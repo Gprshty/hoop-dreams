@@ -40,7 +40,7 @@ Ready for owner · Live · Dropped
 - **Owner decision before coding:** draw the back-view player in code (same blue
   jersey, "PARMESHWAR" on the back, dark curly hair, white shoes, animated shot).
 - **Status:** Ready for owner
-- **Branch / PR:** PRLINK
+- **Branch / PR:** https://github.com/Gprshty/hoop-dreams/pull/5
 
 **Acceptance criteria**
 
