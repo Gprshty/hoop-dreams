@@ -81,7 +81,7 @@
 
       const sheet=new Image();
       let frames=[],playerFrames=[],artReady=false;
-      fetch('assets/player-sheet.b64?v=correct-player-sheet-20261205').then(response=>{
+      fetch('assets/player-sheet-fixed.b64').then(response=>{
         if(!response.ok)throw new Error('player art missing');
         return response.text();
       }).then(encoded=>{
