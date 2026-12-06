@@ -40,7 +40,7 @@ Ready for owner · Live · Dropped
   to think and play not just keep pressing button and score, can it me windy
   field that makes the ball swing? update the game accordingly"
 - **Status:** Ready for owner
-- **Branch / PR:** PRLINK
+- **Branch / PR:** https://github.com/Gprshty/hoop-dreams/pull/7
 
 **Acceptance criteria**
 
