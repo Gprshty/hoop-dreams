@@ -1,0 +1,24 @@
+{
+  "name": "req5-celebration",
+  "note": "Scripted part of REQ-5 QA. Wind is random, so reaching 3/6 makes needs the adaptive bot (scratchpad qa-bot.js, runs req5-qa-r1-bot-*, -hug-input-*, -video-phone). This scenario checks load, uncorrected shots/misses show no celebration, R reset, and keyboard + touch still work.",
+  "viewports": ["desktop", "phone"],
+  "steps": [
+    { "wait": 1500 },
+    { "shot": "01-loaded" },
+    { "press": "Space" },
+    { "burst": "02-shot1", "count": 12, "every": 150 },
+    { "wait": 1500 },
+    { "shot": "03-after-shot1" },
+    { "press": "ArrowLeft", "hold": 500 },
+    { "press": "Space" },
+    { "burst": "04-shot2-offline", "count": 12, "every": 150 },
+    { "wait": 1500 },
+    { "press": "r" },
+    { "wait": 400 },
+    { "shot": "05-after-reset" },
+    { "tap": [0.5, 0.6] },
+    { "burst": "06-tap-shot", "count": 16, "every": 200 },
+    { "wait": 1500 },
+    { "shot": "07-end" }
+  ]
+}

@@ -38,8 +38,8 @@ Ready for owner · Live · Dropped
   consecutive, make a girl named 'Roshni' run in and give a hug to the player
   and let there be fireworks"
 - **Owner decision before coding:** celebrate every 3 makes (at 3, 6, 9, …).
-- **Status:** In QA (round 1)
-- **Branch / PR:** claude/hoop-scored-end-message-yiq4g4
+- **Status:** Ready for owner
+- **Branch / PR:** PRLINK
 
 **Acceptance criteria**
 
@@ -53,6 +53,27 @@ Ready for owner · Live · Dropped
 | 6 | The celebration doesn't break play: no shot can be fired mid-hug, the next shot works normally afterwards, the score is right, and the wind, goats and village carry on | major |
 | 7 | Looks right on phone too: Roshni, her name and the fireworks fit and are visible | minor |
 | 8 | The game loads and plays with no errors on desktop and phone | critical |
+
+**Development:** added a celebration to `index.html`: a total makes counter;
+on every 3rd make Roshni (village girl in pink kurta, yellow dupatta, braid
+with red ribbon) runs in from the side with more room, hugs the player with a
+"Roshni" name tag and a "Shabaash! N baskets!" cheer, then runs off.
+Fireworks burst over a briefly dimmed sky with small pops. Shooting and
+stepping wait until the hug ends; R resets the count.
+
+**Round 1 — AGREED — 100%**
+
+| # | Result | QA note | Developer response |
+|---|--------|---------|--------------------|
+| 1–8 | PASS | Celebrated at makes 3 and 6 on desktop and phone, with misses in between still counting; none at 1, 2, 4, 5 or on misses; name tag and cheer shown; hug ~1.8s then she runs off; fireworks in six colours for ~5s; Space/tap/step during the hug did nothing; the next shot worked; +2 per make; no errors. | — |
+
+Extra findings (not scored), possible follow-ups:
+- The hug looks a little stiff: both hugging arms are straight lines.
+- Roshni faces the camera while the player faces away, so they look side by side rather than turned to each other.
+- On phone the first bursts can be partly hidden by the "You hooped it!" bubble and the scene title.
+
+**Hand-off:** final score 100%, no minor differences. Waiting for the owner to
+play it and decide whether to merge.
 
 ## REQ-4: Wind makes every shot a little challenge
 
