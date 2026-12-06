@@ -39,7 +39,7 @@ Ready for owner · Live · Dropped
   and let there be fireworks"
 - **Owner decision before coding:** celebrate every 3 makes (at 3, 6, 9, …).
 - **Status:** Ready for owner
-- **Branch / PR:** PRLINK
+- **Branch / PR:** https://github.com/Gprshty/hoop-dreams/pull/8
 
 **Acceptance criteria**
 
