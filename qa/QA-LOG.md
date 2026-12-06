@@ -39,7 +39,7 @@ Ready for owner · Live · Dropped
   trees and agricultural land around it, on left side of the court tie cows and
   baffoloes and on right kids playing, one in a while, few goats come inside the
   court but games goes smoothly, all this in natural cartoon style"
-- **Status:** Ready for owner
+- **Status:** Live
 - **Branch / PR:** https://github.com/Gprshty/hoop-dreams/pull/6
 
 **Acceptance criteria**
@@ -74,8 +74,8 @@ Extra findings (not scored), left as possible follow-ups for the owner:
 - 320px: the score bubble covers the top edge of the backboard for ~2 s (hoop stays visible).
 - REQ-1 rule still holds: the bubble never overlaps the title, including at 320px.
 
-**Hand-off:** final score 100%, no minor differences. Waiting for the owner to
-play it and decide whether to merge.
+**Hand-off:** final score 100%, no minor differences. Owner approved; merged
+to main on 2026-12-06 and live.
 
 ## REQ-2: Behind-the-player view instead of side view
 
