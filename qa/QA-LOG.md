@@ -40,7 +40,7 @@ Ready for owner · Live · Dropped
   baffoloes and on right kids playing, one in a while, few goats come inside the
   court but games goes smoothly, all this in natural cartoon style"
 - **Status:** Ready for owner
-- **Branch / PR:** PRLINK
+- **Branch / PR:** https://github.com/Gprshty/hoop-dreams/pull/6
 
 **Acceptance criteria**
 
