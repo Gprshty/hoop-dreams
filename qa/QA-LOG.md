@@ -38,7 +38,7 @@ Ready for owner · Live · Dropped
   consecutive, make a girl named 'Roshni' run in and give a hug to the player
   and let there be fireworks"
 - **Owner decision before coding:** celebrate every 3 makes (at 3, 6, 9, …).
-- **Status:** Ready for owner
+- **Status:** Live
 - **Branch / PR:** https://github.com/Gprshty/hoop-dreams/pull/8
 
 **Acceptance criteria**
@@ -72,8 +72,8 @@ Extra findings (not scored), possible follow-ups:
 - Roshni faces the camera while the player faces away, so they look side by side rather than turned to each other.
 - On phone the first bursts can be partly hidden by the "You hooped it!" bubble and the scene title.
 
-**Hand-off:** final score 100%, no minor differences. Waiting for the owner to
-play it and decide whether to merge.
+**Hand-off:** final score 100%, no minor differences. Owner approved; merged
+to main on 2026-12-06 and live.
 
 ## REQ-4: Wind makes every shot a little challenge
 
