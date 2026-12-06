@@ -130,13 +130,14 @@
       // ---------- Wind ----------
       // A new wind blows for every shot: wx pushes the ball sideways, wz
       // carries it long (tailwind, toward the hoop) or short (headwind), in m/s.
-      // It starts gentle and grows with the score.
+      // It starts gentle and grows with the score (tuned so a sensible
+      // correction scores about 9 times in 10 even at the strongest wind).
       const WIND_SIDE=.55,WIND_DEPTH=.35;
       let wind={x:0,z:0};
       function newWind(){
-        const level=clamp(.3+score/20,.3,1);
-        const side=(Math.random()<.5?-1:1)*(.35+.65*Math.random())*4*level;
-        const depth=(Math.random()*2-1)*2.6*level;
+        const level=clamp(.3+score/26,.3,.9);
+        const side=(Math.random()<.5?-1:1)*(.35+.65*Math.random())*3.4*level;
+        const depth=(Math.random()*2-1)*2.2*level;
         wind={x:side,z:depth};
         updateReadouts();
       }
@@ -954,7 +955,8 @@
         const g=activeGesture,dx=x-g.x,dy=y-g.y,distance=Math.hypot(dx,dy),held=performance.now()-g.started;
         activeGesture=null;holdCharge=0;chargeFill.style.width='0%';
         if(cancelled||shot)return;
-        if(!g.moved&&distance<=22){
+        // Only a touch that barely moved is a tap; anything more is a nudge.
+        if(!g.moved&&distance<=10){
           if(held>240)power=clamp(power+(100-power)*clamp((held-240)/1500,0,1),65,100);
           updateReadouts();shoot();
         }
@@ -965,7 +967,7 @@
       canvas.addEventListener('pointermove',e=>{
         if(!activeGesture||activeGesture.id!==e.pointerId)return;
         const totalX=e.clientX-activeGesture.x,totalY=e.clientY-activeGesture.y;
-        if(Math.hypot(totalX,totalY)>22)activeGesture.moved=true;
+        if(Math.hypot(totalX,totalY)>10)activeGesture.moved=true;
         if(shot||!activeGesture.moved)return;
         if(Math.abs(totalX)>=Math.abs(totalY))targetPx=clamp(activeGesture.startTargetX+totalX*1.4/(F/ZP),-maxPx(),maxPx());
         else aim=clamp(activeGesture.startAim-totalY*.16,-10,18);

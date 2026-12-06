@@ -31,6 +31,30 @@ Ready for owner · Live · Dropped
 
 -->
 
+## REQ-6: Slightly gentler wind
+
+- **Date:** 2026-12-06
+- **Requirement (owner's words):** "wind is too powerful i guess, scoring is too
+  difficult, make it slightly easier compared to now"
+- **Status:** In QA (round 1)
+- **Branch / PR:** claude/hoop-scored-end-message-yiq4g4
+
+**Developer's target (from a physics check of the current game):** today a
+sensible correction scores about 7 in 10 at top wind and uncorrected shots at
+the start score about 4 in 10. Aim for about 9 in 10 and 6 in 10, while
+uncorrected shots still miss almost always once the score is up.
+
+**Acceptance criteria**
+
+| # | Criterion | Severity |
+|---|-----------|----------|
+| 1 | The wind is noticeably gentler: at its strongest about 11 km/h instead of about 15, and it builds up more slowly as the score rises | critical |
+| 2 | It is still a challenge: the wind still changes and is shown every shot, and shooting from the centre without adjusting still misses most of the time once the score is up | critical |
+| 3 | A sensible correction scores most of the time, even at the strongest wind (about 9 in 10) | major |
+| 4 | The start is friendlier: more uncorrected shots go in at the start than before (about 6 in 10) | minor |
+| 5 | On phone, a small swipe (over about 10px) nudges the player or the aim instead of shooting; a plain tap still shoots | major |
+| 6 | Everything else is unchanged (Roshni every 3 baskets, messages, +2 per make, village, goats), with no errors on desktop and phone | critical |
+
 ## REQ-5: Roshni's hug and fireworks every 3 baskets
 
 - **Date:** 2026-12-06
