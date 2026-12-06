@@ -31,6 +31,30 @@ Ready for owner · Live · Dropped
 
 -->
 
+## REQ-4: Wind makes every shot a little challenge
+
+- **Date:** 2026-12-06
+- **Requirement (owner's words):** "it looks too easy, once the target is set,
+  player never misses and game becomes dull and unchallenging, how can we make
+  each shoot a little more interesting and give player just a little challenge
+  to think and play not just keep pressing button and score, can it me windy
+  field that makes the ball swing? update the game accordingly"
+- **Status:** In QA (round 1)
+- **Branch / PR:** claude/hoop-scored-end-message-yiq4g4
+
+**Acceptance criteria**
+
+| # | Criterion | Severity |
+|---|-----------|----------|
+| 1 | Every shot has a wind that changes after each shot, and its strength and direction are shown to the player | critical |
+| 2 | The wind visibly swings the ball sideways (and pushes it long or short) in flight; a strong wind makes an uncorrected shot miss | critical |
+| 3 | The player can beat the wind by thinking: stepping upwind and adjusting aim or power makes the shot go in; the aim guide no longer shows the exact path into the hoop | major |
+| 4 | Pressing shoot again and again from the same spot without adjusting now misses often instead of always scoring | major |
+| 5 | Fair difficulty: the first shots have gentle wind, it grows as the score rises, a sensible correction scores, and there is enough room to correct on a phone | major |
+| 6 | The wind can also be read in the scene (windsock, swaying trees, drifting leaves) | minor |
+| 7 | The AIM readout updates live while holding up/down on a keyboard | minor |
+| 8 | Everything else still works (messages, +2 per make, village and goats), with no errors on desktop and phone | critical |
+
 ## REQ-3: Uttar Pradesh village setting
 
 - **Date:** 2026-12-06
