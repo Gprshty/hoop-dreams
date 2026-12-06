@@ -176,12 +176,12 @@
       function resolveShot(made){
         if(!ball||ball.resolved)return;
         ball.resolved=true;ball.resolvedAt=performance.now();ball.made=made;
-        if(made){score+=2;scoreEl.textContent=score;netPulse=1;showToast('You hooped it!');}
+        if(made){score+=2;scoreEl.textContent=score;netPulse=1;showToast('You hooped it!');makes++;if(makes%3===0)startCelebration();}
         else{netPulse=Math.max(netPulse,.24);showToast('Nice try! Here comes another ball!');}
         playBlip(made);
       }
       function shoot(){
-        if(shot)return;
+        if(shot||celebrationBusy())return;
         unlockAudio();
         targetPx=px;keys.clear();moving=false;
         const bt=performance.now()/1000*1.9;
@@ -192,7 +192,7 @@
         ball={x:p.r.x,y:p.r.y,z:p.r.z,vx:p.vx,vy:p.vy,vz:p.vz,elapsed:0,resolved:false,through:false,spin:0};
       }
       function reset(){
-        score=0;scoreEl.textContent='0';ball=null;shot=null;netPulse=0;aim=0;power=80;px=0;targetPx=0;newWind();
+        score=0;makes=0;celebration=null;scoreEl.textContent='0';ball=null;shot=null;netPulse=0;aim=0;power=80;px=0;targetPx=0;newWind();
       }
 
       // ---------- Court ----------
@@ -540,6 +540,157 @@
         ctx.restore();
       }
 
+      // ---------- Celebration: every 3rd basket Roshni runs in for a hug, with fireworks ----------
+      const RUN_IN=1.1,HUG_END=2.9,RUN_OUT=4.0,CELEB_END=5.2;
+      let celebration=null,makes=0;
+      function startCelebration(){
+        // She comes from whichever side has more room beside the shooter.
+        const side=px<=0?1:-1;
+        celebration={t:-.35,side,makes,fireworks:[],nextRocket:.25,rockets:0};
+      }
+      function hugging(){return celebration&&celebration.t>RUN_IN-.05&&celebration.t<HUG_END;}
+      function celebrationBusy(){return celebration&&celebration.t<HUG_END;}
+      function roshniSpot(){
+        const c=celebration,zr=ZP+.08,hugX=px+c.side*.44,edgeX=c.side*(vis(zr)+.8),t=c.t;
+        if(t<RUN_IN)return {x:lerp(edgeX,hugX,ease(clamp(t/RUN_IN,0,1))),z:zr,run:t>0,face:-c.side};
+        if(t<HUG_END)return {x:hugX,z:zr,run:false,face:-c.side,hug:true};
+        return {x:lerp(hugX,edgeX,ease(clamp((t-HUG_END)/(RUN_OUT-HUG_END),0,1))),z:zr,run:true,face:c.side};
+      }
+      function playPop(){
+        if(!audioContext)return;
+        try{
+          const now=audioContext.currentTime,osc=audioContext.createOscillator(),gain=audioContext.createGain();
+          osc.type='triangle';osc.frequency.setValueAtTime(220+Math.random()*120,now);osc.frequency.exponentialRampToValueAtTime(60,now+.25);
+          gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.08,now+.01);gain.gain.exponentialRampToValueAtTime(.0001,now+.3);
+          osc.connect(gain);gain.connect(audioContext.destination);osc.start(now);osc.stop(now+.32);
+        }catch{}
+      }
+      const FW_COLORS=['#ffd34d','#ff4fa3','#4fd8ff','#7dff6a','#ff8a3d','#ffffff','#c48bff'];
+      function updateCelebration(dt){
+        if(!celebration)return;
+        const c=celebration;c.t+=dt;
+        if(c.t>=c.nextRocket&&c.rockets<9){
+          c.rockets++;c.nextRocket+=.32+Math.random()*.22;
+          const x=W*(.12+Math.random()*.76);
+          c.fireworks.push({kind:'rocket',x,y:HZ*1.1,vy:-H*(.75+Math.random()*.25),top:H*(.07+Math.random()*.16),color:FW_COLORS[(Math.random()*FW_COLORS.length)|0],life:0});
+        }
+        for(const f of c.fireworks){
+          f.life+=dt;
+          if(f.kind==='rocket'){
+            f.y+=f.vy*dt;
+            if(f.y<=f.top&&!f.burst){
+              f.burst=true;playPop();
+              const n=34,speed=H*(.16+Math.random()*.08),second=FW_COLORS[(Math.random()*FW_COLORS.length)|0];
+              for(let i=0;i<n;i++){
+                const a=i/n*Math.PI*2+Math.random()*.2,v=speed*(.65+Math.random()*.45);
+                c.fireworks.push({kind:'spark',x:f.x,y:f.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,color:i%3?f.color:second,life:0,max:1.1+Math.random()*.5});
+              }
+            }
+          }else{
+            f.vy+=H*.22*dt;f.vx*=1-1.6*dt;f.vy*=1-1.2*dt;f.x+=f.vx*dt;f.y+=f.vy*dt;
+          }
+        }
+        c.fireworks=c.fireworks.filter(f=>f.kind==='rocket'?!f.burst:f.life<f.max);
+        if(c.t>=CELEB_END&&!c.fireworks.length)celebration=null;
+      }
+      function drawFireworks(){
+        if(!celebration)return;
+        // The sky dims a little so the fireworks stand out in daylight.
+        const t=celebration.t,dim=.5*clamp(Math.min(t/.4,(CELEB_END+.6-t)/.8),0,1);
+        const g=ctx.createLinearGradient(0,0,0,HZ);
+        g.addColorStop(0,`rgba(16,22,58,${dim})`);g.addColorStop(.8,`rgba(16,22,58,${dim*.6})`);g.addColorStop(1,'rgba(16,22,58,0)');
+        ctx.fillStyle=g;ctx.fillRect(0,0,W,HZ);
+        ctx.save();
+        for(const f of celebration.fireworks){
+          if(f.kind==='rocket'){
+            ctx.strokeStyle=f.color;ctx.globalAlpha=.9;ctx.lineWidth=Math.max(2,H*.005);
+            ctx.beginPath();ctx.moveTo(f.x,f.y);ctx.lineTo(f.x,f.y+H*.04);ctx.stroke();
+          }else{
+            const k=Math.max(0,1-f.life/f.max),r=Math.max(1.6,H*.0065*(.5+k));
+            ctx.fillStyle=f.color;
+            ctx.globalAlpha=k*.3;ctx.beginPath();ctx.arc(f.x,f.y,r*2.4,0,Math.PI*2);ctx.fill();
+            ctx.globalAlpha=k;ctx.beginPath();ctx.arc(f.x,f.y,r,0,Math.PI*2);ctx.fill();
+          }
+        }
+        ctx.restore();
+      }
+
+      // Roshni, a village girl, drawn facing the camera: pink kurta with gold trim,
+      // yellow dupatta, white churidar, long black braid with a red ribbon.
+      const R_SKIN='#c07f4c',R_SKIN_DARK='#a5683a';
+      function drawRoshni(now){
+        const r=roshniSpot(),a=spot(r.x,r.z),s=a.s,t=celebration.t,f=r.face;
+        const run=r.run?Math.sin(t*14):0,hop=r.hug?Math.abs(Math.sin(t*6))*.04:Math.abs(run)*.03;
+        const P=(u,v)=>a.P(u,v+hop);
+        const seg=(p,q,w,color)=>{ctx.strokeStyle=color;ctx.lineWidth=Math.max(1,w*s);ctx.lineCap='round';ctx.beginPath();ctx.moveTo(...P(...p));ctx.lineTo(...P(...q));ctx.stroke();};
+        const poly=(pts,fill,edge)=>{ctx.fillStyle=fill;ctx.beginPath();pts.forEach((q,i)=>{const z=P(...q);i?ctx.lineTo(...z):ctx.moveTo(...z);});ctx.closePath();ctx.fill();if(edge){ctx.strokeStyle=OUT;ctx.lineWidth=Math.max(.8,.02*s);ctx.stroke();}};
+        ctx.fillStyle='#00000030';const fp=a.P(0,0);ctx.beginPath();ctx.ellipse(fp[0],fp[1],.28*s,.06*s,0,0,Math.PI*2);ctx.fill();
+        // Legs in white churidar and sandals.
+        for(const [side,ph] of [[-1,run],[1,-run]]){
+          seg([side*.07,.8],[side*.08+ph*.12,.08+Math.max(0,ph)*.12],.1,'#f5efe4');
+          const ft=[side*.08+ph*.12,.04+Math.max(0,ph)*.12];
+          ctx.fillStyle='#8a4b2a';ctx.beginPath();ctx.ellipse(...P(...ft),.06*s,.03*s,0,0,Math.PI*2);ctx.fill();
+        }
+        // Long braid hangs behind first.
+        const sway=r.run?Math.sin(t*14)*.05:Math.sin(t*6)*.02;
+        // Kurta with gold border.
+        poly([[-.16,1.33],[.16,1.33],[.2,1.0],[.25,.58],[-.25,.58],[-.2,1.0]],'#e0457b',true);
+        seg([-.25,.6],[.25,.6],.035,'#f6c445');
+        ctx.strokeStyle='#f6c445';ctx.lineWidth=Math.max(1,.025*s);ctx.beginPath();ctx.moveTo(...P(-.07,1.33));ctx.quadraticCurveTo(...P(0,1.22),...P(.07,1.33));ctx.stroke();
+        for(let i=0;i<4;i++){ctx.fillStyle='#f6c445';ctx.beginPath();ctx.arc(...P(-.12+i*.08,.9),.012*s,0,Math.PI*2);ctx.fill();}
+        // Dupatta across one shoulder, fluttering while she runs.
+        poly([[-.15,1.32],[-.06,1.32],[.22,.86],[.26+sway,.8],[.17,.8]],'#f6c445',false);
+        poly([[-.16,1.3],[-.24-sway*2,1.0],[-.28-sway*3,.72],[-.2,.75],[-.13,1.05]],'#f2b632',false);
+        // Arms: swinging while running, around the player while hugging.
+        const sd=celebration.side,arms=r.hug
+          ?[[[sd*.15,1.28],[-sd*.06,1.05]]]
+          :[[[-.15,1.28],[-.24+run*.12,1.02+Math.abs(run)*.08]],[[.15,1.28],[.24-run*.12,1.02+Math.abs(run)*.08]]];
+        for(const [sh,h] of arms){seg(sh,h,.075,R_SKIN);ctx.fillStyle='#f6c445';ctx.beginPath();ctx.arc(...P(...h),.03*s,0,Math.PI*2);ctx.fill();}
+        // Neck, head, hair with a centre parting and the braid over her shoulder.
+        seg([0,1.3],[0,1.4],.07,R_SKIN_DARK);
+        const hc=P(0,1.52);
+        ctx.fillStyle=R_SKIN;ctx.beginPath();ctx.ellipse(hc[0],hc[1],.1*s,.12*s,0,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle='#1d120c';ctx.beginPath();ctx.ellipse(hc[0],hc[1]-.05*s,.112*s,.085*s,0,Math.PI,Math.PI*2);ctx.fill();
+        ctx.beginPath();ctx.ellipse(hc[0]-.09*s,hc[1]-.01*s,.03*s,.07*s,0,0,Math.PI*2);ctx.ellipse(hc[0]+.09*s,hc[1]-.01*s,.03*s,.07*s,0,0,Math.PI*2);ctx.fill();
+        // Braid over one shoulder, tapering down to a red ribbon.
+        const bs=-f,braid=[[bs*.08,1.47],[bs*.15,1.32],[bs*.16+sway*.6,1.12],[bs*.15+sway*1.2,.94]];
+        ctx.strokeStyle='#1d120c';ctx.lineCap='round';ctx.lineJoin='round';
+        for(let i=0;i<braid.length-1;i++){ctx.lineWidth=Math.max(1,(.06-i*.012)*s);ctx.beginPath();ctx.moveTo(...P(...braid[i]));ctx.lineTo(...P(...braid[i+1]));ctx.stroke();}
+        ctx.strokeStyle='#3b2a20';ctx.lineWidth=Math.max(.6,.008*s);
+        for(let v=1.3;v>.98;v-=.07){const q=P(bs*.155+sway*(1.47-v)*2.2,v);ctx.beginPath();ctx.moveTo(q[0]-.02*s,q[1]-.012*s);ctx.lineTo(q[0]+.02*s,q[1]+.012*s);ctx.stroke();}
+        ctx.fillStyle='#e23b3b';const rb=P(bs*.15+sway*1.2,.92);
+        ctx.beginPath();ctx.ellipse(rb[0]-.025*s,rb[1],.025*s,.015*s,.4,0,Math.PI*2);ctx.ellipse(rb[0]+.025*s,rb[1],.025*s,.015*s,-.4,0,Math.PI*2);ctx.fill();
+        // Face: eyes, smile, bindi, earrings.
+        ctx.fillStyle=OUT;
+        for(const u of[-.035,.035]){ctx.beginPath();ctx.arc(hc[0]+u*s+f*.01*s,hc[1]-.005*s,Math.max(.8,.012*s),0,Math.PI*2);ctx.fill();}
+        ctx.strokeStyle=OUT;ctx.lineWidth=Math.max(.8,.01*s);ctx.beginPath();ctx.arc(hc[0]+f*.01*s,hc[1]+.03*s,.03*s,.15*Math.PI,.85*Math.PI);ctx.stroke();
+        ctx.fillStyle='#d1213a';ctx.beginPath();ctx.arc(hc[0]+f*.01*s,hc[1]-.05*s,Math.max(.8,.011*s),0,Math.PI*2);ctx.fill();
+        ctx.fillStyle='#f6c445';for(const u of[-.1,.1]){ctx.beginPath();ctx.arc(hc[0]+u*s,hc[1]+.04*s,Math.max(.8,.014*s),0,Math.PI*2);ctx.fill();}
+        // Name tag, and a cheer while she hugs him.
+        const tagAt=P(0,1.78),fs=Math.max(10,clamp(.075*s,10,16));
+        ctx.save();ctx.font=`900 ${fs}px system-ui, sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';
+        const label='Roshni',lw=ctx.measureText(label).width+fs*1.1;
+        ctx.fillStyle='#e0457b';ctx.beginPath();ctx.roundRect(tagAt[0]-lw/2,tagAt[1]-fs*.8,lw,fs*1.6,fs*.8);ctx.fill();
+        ctx.fillStyle='#fff';ctx.fillText(label,tagAt[0],tagAt[1]+.5);
+        if(r.hug){
+          const msg=`Shabaash! ${celebration.makes} baskets!`,mw=ctx.measureText(msg).width+fs*1.4,by=tagAt[1]-fs*2.6;
+          let bx=tagAt[0]-f*mw*.15;bx=clamp(bx,mw/2+6,W-mw/2-6);
+          ctx.fillStyle='#fffdf6';ctx.strokeStyle=OUT;ctx.lineWidth=1.5;
+          ctx.beginPath();ctx.roundRect(bx-mw/2,by-fs*.85,mw,fs*1.7,fs*.6);ctx.fill();ctx.stroke();
+          ctx.fillStyle='#2b1b12';ctx.fillText(msg,bx,by+.5);
+        }
+        ctx.restore();
+      }
+      // Her near arm wraps across the player's back, drawn over him.
+      function drawRoshniHugArm(){
+        const r=roshniSpot();if(!r.hug)return;
+        const a=spot(r.x,r.z),pl=spot(px,ZP),side=celebration.side;
+        const from=a.P(-side*.15,1.28),to=pl.P(-side*.12,1.12),mid=pl.P(side*.1,1.2);
+        ctx.strokeStyle=R_SKIN;ctx.lineWidth=Math.max(1,.075*a.s);ctx.lineCap='round';
+        ctx.beginPath();ctx.moveTo(...from);ctx.quadraticCurveTo(...mid,...to);ctx.stroke();
+        ctx.fillStyle='#f6c445';ctx.beginPath();ctx.arc(...to,.03*a.s,0,Math.PI*2);ctx.fill();
+      }
+
       function drawNet(now){
         netPulse=Math.max(0,netPulse-.016);
         const wave=netPulse*Math.sin(now*.025),bottomY=2.62,n=12;
@@ -582,6 +733,11 @@
       // Body pose for this moment: crouch (0–1), jump height, hand and ball positions in meters.
       function currentPose(now){
         const restR=[.31,.84],restL=[-.31,.8];
+        if(hugging()){
+          // Arm around Roshni's shoulders.
+          const sd=celebration.side;
+          return {c:0,j:0,ball:null,r:sd>0?[.55,1.32]:restR,l:sd<0?[-.55,1.32]:restL};
+        }
         if(!shot){
           const bt=now/1000*1.9,bv=.13+.68*Math.abs(Math.cos(Math.PI*bt));
           return {c:0,j:0,ball:[.37,bv],r:[.35,Math.max(bv+.13,.8)],l:restL,dribble:true};
@@ -699,6 +855,7 @@
         drawSky(now);
         drawFarmland();
         drawGround();
+        drawFireworks();
         // Everything that stands up is drawn far to near, so the ball, goats,
         // hoop and shooter overlap each other correctly.
         const items=[{z:24,draw:drawHouse}];
@@ -711,6 +868,10 @@
         items.push({z:RIM.z-.02,draw:()=>{drawNet(now);drawRimHalf(false);}});
         items.push({z:4.6,draw:drawAimGuide});
         items.push({z:ZP+.5,draw:()=>drawPlayer(now)});
+        if(celebration&&celebration.t>0&&celebration.t<RUN_OUT){
+          items.push({z:ZP+.52,draw:()=>drawRoshni(now)});
+          items.push({z:ZP+.3,draw:drawRoshniHugArm});
+        }
         if(ball)items.push({z:ball.z,draw:drawFlyingBall});
         items.sort((a,b)=>b.z-a.z);
         for(const item of items)item.draw();
@@ -751,10 +912,10 @@
       }
 
       function update(dt,now){
-        updateGoats(dt,now);updateLeaves(dt);
+        updateGoats(dt,now);updateLeaves(dt);updateCelebration(dt);
         const move=(keys.has('arrowright')||keys.has('d')?1:0)-(keys.has('arrowleft')||keys.has('a')?1:0);
         if(!shot){
-          if(move)targetPx=clamp(targetPx+move*2.4*dt,-maxPx(),maxPx());
+          if(move&&!celebrationBusy())targetPx=clamp(targetPx+move*2.4*dt,-maxPx(),maxPx());
           const aimMove=(keys.has('arrowup')||keys.has('w')?1:0)-(keys.has('arrowdown')||keys.has('s')?1:0);
           if(aimMove){aim=clamp(aim+aimMove*12*dt,-10,18);updateReadouts();}
           px+=(targetPx-px)*(1-Math.exp(-10*dt));
@@ -785,7 +946,7 @@
       }
 
       function beginGesture(id,x,y){
-        if(shot)return;
+        if(shot||celebrationBusy())return;
         activeGesture={id,x,y,lastX:x,lastY:y,startTargetX:targetPx,startAim:aim,started:performance.now(),moved:false};
       }
       function endGesture(id,x,y,cancelled=false){
