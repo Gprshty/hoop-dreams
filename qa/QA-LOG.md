@@ -31,6 +31,29 @@ Ready for owner · Live · Dropped
 
 -->
 
+## REQ-5: Roshni's hug and fireworks every 3 baskets
+
+- **Date:** 2026-12-06
+- **Requirement (owner's words):** "after 3 hoops scored, not necessary
+  consecutive, make a girl named 'Roshni' run in and give a hug to the player
+  and let there be fireworks"
+- **Owner decision before coding:** celebrate every 3 makes (at 3, 6, 9, …).
+- **Status:** In QA (round 1)
+- **Branch / PR:** claude/hoop-scored-end-message-yiq4g4
+
+**Acceptance criteria**
+
+| # | Criterion | Severity |
+|---|-----------|----------|
+| 1 | On the 3rd made basket (misses in between don't matter), and again at 6, 9, …, a girl runs onto the court | critical |
+| 2 | She is clearly Roshni: her name is shown with her, and she looks like a girl from the same village in the same cartoon style | major |
+| 3 | She hugs the player: they stand together, her arm around him and his around her, for a moment, then she runs back off the court | critical |
+| 4 | Fireworks burst in the sky in several colours during the celebration | critical |
+| 5 | No celebration on other makes or on misses; the count is of total makes, not a streak | major |
+| 6 | The celebration doesn't break play: no shot can be fired mid-hug, the next shot works normally afterwards, the score is right, and the wind, goats and village carry on | major |
+| 7 | Looks right on phone too: Roshni, her name and the fireworks fit and are visible | minor |
+| 8 | The game loads and plays with no errors on desktop and phone | critical |
+
 ## REQ-4: Wind makes every shot a little challenge
 
 - **Date:** 2026-12-06
