@@ -31,6 +31,52 @@ Ready for owner · Live · Dropped
 
 -->
 
+## REQ-3: Uttar Pradesh village setting
+
+- **Date:** 2026-12-06
+- **Requirement (owner's words):** "change the background of the game, behind
+  the basket, do not show people, show a home from Uttar pradesh region, with
+  trees and agricultural land around it, on left side of the court tie cows and
+  baffoloes and on right kids playing, one in a while, few goats come inside the
+  court but games goes smoothly, all this in natural cartoon style"
+- **Status:** Ready for owner
+- **Branch / PR:** https://github.com/Gprshty/hoop-dreams/pull/6
+
+**Acceptance criteria**
+
+| # | Criterion | Severity |
+|---|-----------|----------|
+| 1 | No crowd or stands: behind the basket there is a village home in Uttar Pradesh style (plastered brick house, flat roof, painted door and windows) | critical |
+| 2 | Trees and farm fields surround the home and stretch to the horizon under an open sky | major |
+| 3 | Left of the court: cows and buffaloes tied to pegs with ropes, gently moving (tail, head) | major |
+| 4 | Right of the court: kids playing, animated | major |
+| 5 | Every so often a few goats wander across the court and leave again | major |
+| 6 | Goats never block or affect play: shooting, the ball, scoring and controls work the same while they cross, and the hoop stays visible | critical |
+| 7 | Everything is drawn in one consistent, natural cartoon style that matches the player; animals and kids are recognizable on desktop and phone | minor |
+| 8 | The game loads and plays with no errors on desktop and phone, and stays smooth | critical |
+
+**Development:** replaced the arena with a village scene drawn in code in the
+same 3D space as the court (`index.html`, "Village surroundings"): sky, fields,
+home with shed, cot, hand pump and tulsi planter, trees, tied cattle on the
+left, kids playing catch and rolling a tyre on the right, and goat herds that
+cross every 18–30 s. Outdoor court slab; scene title given a dark pill.
+
+**Round 1 — AGREED — 100%**
+
+| # | Result | QA note | Developer response |
+|---|--------|---------|--------------------|
+| 1–8 | PASS | Home, trees, fields and sky read clearly with no crowd; cattle tied with ropes swish tails and graze; kids animate; goats appear at ~7 s, cross, leave and return ~20 s later; 9 of 9 shots during goat crossings went in (+2 each); 59.6–60 fps on desktop, phone and 320px; no errors. | — |
+
+Extra findings (not scored), left as possible follow-ups for the owner:
+- Phone: the cattle group looks cluttered (a tree trunk shows below the cow, hay overlaps a buffalo).
+- Phone: one catch kid stands behind the cot so looks seated; the tyre kid overlaps the other kid.
+- 320px: animals and kids are tiny (about 15–50px tall).
+- 320px: the score bubble covers the top edge of the backboard for ~2 s (hoop stays visible).
+- REQ-1 rule still holds: the bubble never overlaps the title, including at 320px.
+
+**Hand-off:** final score 100%, no minor differences. Waiting for the owner to
+play it and decide whether to merge.
+
 ## REQ-2: Behind-the-player view instead of side view
 
 - **Date:** 2026-12-05
@@ -39,7 +85,7 @@ Ready for owner · Live · Dropped
   perpective and then basket, front view not side view"
 - **Owner decision before coding:** draw the back-view player in code (same blue
   jersey, "PARMESHWAR" on the back, dark curly hair, white shoes, animated shot).
-- **Status:** Ready for owner
+- **Status:** Live
 - **Branch / PR:** https://github.com/Gprshty/hoop-dreams/pull/5
 
 **Acceptance criteria**
@@ -74,8 +120,8 @@ Extra findings (not scored), left as possible follow-ups for the owner:
 - On phone the message bubble sits just above the backboard with a few pixels to spare.
 - Labels still say "2D" ("Hoop Dreams 2D", "2D COURTSIDE", page title).
 
-**Hand-off:** final score 100%, no minor differences. Waiting for the owner to
-play it and decide whether to merge.
+**Hand-off:** final score 100%, no minor differences. Owner approved; merged
+to main on 2026-12-05 and live.
 
 ## REQ-1: Score bubble covers the title on phone
 

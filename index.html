@@ -19,7 +19,8 @@
     #score{display:block;font-size:31px;line-height:1.1;font-variant-numeric:tabular-nums}
     .stage{position:relative;height:min(61vw,620px);min-height:370px;overflow:hidden;border:1px solid #ffffff30;border-radius:20px;background:#141b2b;box-shadow:0 28px 80px #0008;isolation:isolate}
     #game{display:block;width:100%;height:100%;outline:none;touch-action:none}
-    .scene-label{position:absolute;left:16px;top:14px;pointer-events:none;color:#edf3f2bb;font-size:10px;font-weight:850;letter-spacing:.16em;text-shadow:0 2px 8px #000}
+    .scene-label{position:absolute;left:12px;top:10px;padding:4px 8px;border-radius:7px;background:#0f1a2b99;pointer-events:none;color:#f4f7f6;font-size:10px;font-weight:850;letter-spacing:.16em;white-space:nowrap;text-shadow:0 2px 8px #000}
+    @media(max-width:370px){.scene-label{font-size:9px;letter-spacing:.06em}}
     /* Sits below the scene title so the two never overlap on narrow screens. */
     .toast{position:absolute;top:38px;left:50%;max-width:calc(100% - 28px);transform:translate(-50%,-8px);padding:10px 16px;border:1px solid #ffffff50;border-radius:999px;background:#111a2be8;color:#fff;font-weight:900;font-size:clamp(11px,2vw,15px);letter-spacing:.025em;text-align:center;opacity:0;transition:opacity .18s,transform .18s;pointer-events:none;white-space:nowrap}
     .toast.show{opacity:1;transform:translate(-50%,0)}
@@ -181,52 +182,278 @@
         }
         if(fill){ctx.closePath();ctx.fill();}else ctx.stroke();
       }
-      function drawCourt(now){
-        const wallY=proj(0,0,WALL_Z).y;
-        // Back wall with stands.
-        const wall=ctx.createLinearGradient(0,0,0,wallY);
-        wall.addColorStop(0,'#141d30');wall.addColorStop(.7,'#22324b');wall.addColorStop(1,'#2d3f58');
-        ctx.fillStyle=wall;ctx.fillRect(0,0,W,wallY);
-        const glow=ctx.createRadialGradient(CX,H*.18,4,CX,H*.18,W*.6);
-        glow.addColorStop(0,'#ffd59a26');glow.addColorStop(1,'#ffd59a00');
-        ctx.fillStyle=glow;ctx.fillRect(0,0,W,wallY);
-        const standTop=wallY-H*.17;
-        ctx.fillStyle='#111a2b';ctx.fillRect(0,standTop,W,wallY-standTop);
-        const head=Math.max(2.4,H*.0068),gap=head*3.4;
-        for(let row=0;row<4;row++){
-          const y=standTop+head*2+row*(wallY-standTop-head*3)/3.2;
-          for(let i=0;i<Math.ceil(W/gap)+1;i++){
-            const x=i*gap+(row%2)*gap/2;
-            ctx.fillStyle=['#edbb8b','#8398aa','#b76f66','#d6a66d','#536d83'][(i+row*2)%5];
-            ctx.globalAlpha=.55+row*.1;
-            ctx.beginPath();ctx.arc(x,y,head,0,Math.PI*2);ctx.fill();
-            ctx.fillRect(x-head,y+head,head*2,head*1.6);
-          }
+      // ---------- Village surroundings (Uttar Pradesh home, fields, animals, kids) ----------
+      const COURT_HALF=5,OUT='#3a2a1f';
+      const rnd=i=>{const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x);};
+      // Half of the visible ground width at depth z, in meters.
+      function vis(z){return (W/2)/(F/z);}
+      // Side groups sit deeper on narrow screens so they still fit beside the court.
+      function sideZ(base){return Math.max(base,10*F/(W/2));}
+      function sideX(side,frac,z){return side*(COURT_HALF+.9+frac*Math.max(.6,vis(z)-COURT_HALF-1.7));}
+      // Local drawing frame standing on the ground at world (x,z): u right, v up, meters.
+      function spot(x,z){const p=proj(x,0,z),s=p.s;return {s,P:(u,v)=>[p.x+u*s,p.y-v*s]};}
+      function outline(a,w=.035){ctx.strokeStyle=OUT;ctx.lineWidth=Math.max(.8,a.s*w);ctx.lineJoin='round';ctx.lineCap='round';ctx.stroke();}
+      function shape(a,pts,fill,edge=true){
+        ctx.fillStyle=fill;ctx.beginPath();
+        pts.forEach((q,i)=>{const r=a.P(q[0],q[1]);i?ctx.lineTo(r[0],r[1]):ctx.moveTo(r[0],r[1]);});
+        ctx.closePath();ctx.fill();if(edge)outline(a);
+      }
+      function blob(a,u,v,rx,ry,fill,edge=true,rot=0){
+        const c=a.P(u,v);ctx.fillStyle=fill;ctx.beginPath();ctx.ellipse(c[0],c[1],Math.max(.5,rx*a.s),Math.max(.5,ry*a.s),rot,0,Math.PI*2);ctx.fill();if(edge)outline(a);
+      }
+      function stroke(a,pts,w,color){
+        ctx.strokeStyle=color;ctx.lineWidth=Math.max(.8,w*a.s);ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();
+        pts.forEach((q,i)=>{const r=a.P(q[0],q[1]);i?ctx.lineTo(r[0],r[1]):ctx.moveTo(r[0],r[1]);});ctx.stroke();
+      }
+
+      function drawSky(now){
+        const sky=ctx.createLinearGradient(0,0,0,HZ);
+        sky.addColorStop(0,'#6fbfe8');sky.addColorStop(.7,'#bfe3f2');sky.addColorStop(1,'#f4e7c3');
+        ctx.fillStyle=sky;ctx.fillRect(0,0,W,HZ+2);
+        const sx=W*.86,sy=H*.1,sr=H*.045;
+        const glow=ctx.createRadialGradient(sx,sy,sr*.5,sx,sy,sr*4);
+        glow.addColorStop(0,'#fff6cf90');glow.addColorStop(1,'#fff6cf00');
+        ctx.fillStyle=glow;ctx.fillRect(0,0,W,HZ);
+        ctx.fillStyle='#fff3c0';ctx.beginPath();ctx.arc(sx,sy,sr,0,Math.PI*2);ctx.fill();
+        for(let i=0;i<4;i++){
+          const x=((rnd(i)+now*.000006*(1+i*.4))%1.3-.15)*W,y=H*(.05+.045*i),r=H*(.022+.01*rnd(i+9));
+          ctx.fillStyle='#ffffffd9';ctx.beginPath();
+          ctx.arc(x,y,r,0,Math.PI*2);ctx.arc(x+r*1.1,y-r*.45,r*1.15,0,Math.PI*2);ctx.arc(x+r*2.2,y,r*.9,0,Math.PI*2);ctx.fill();
+          ctx.arc(x+r*1.1,y+r*.25,r*.95,0,Math.PI*2);ctx.fill();
         }
-        ctx.globalAlpha=1;
-        for(let i=0;i<5;i++){
-          ctx.fillStyle=i%2?'#d95a4b':'#e6a957';ctx.globalAlpha=.28;
-          ctx.beginPath();ctx.roundRect(W*(.06+i*.2),standTop-H*.09,Math.max(18,W*.05),H*.06,4);ctx.fill();
+        // A few birds gliding past.
+        ctx.strokeStyle='#3b4652';ctx.lineWidth=Math.max(1,H*.0025);
+        for(let i=0;i<3;i++){
+          const x=((now*.00003+i*.21+.1)%1.2-.1)*W,y=H*(.13+.03*i)+Math.sin(now*.002+i)*H*.005,w=H*.012,f=Math.sin(now*.012+i*2)*.5;
+          ctx.beginPath();ctx.moveTo(x-w,y-w*f);ctx.quadraticCurveTo(x-w*.4,y-w*.5,x,y);ctx.quadraticCurveTo(x+w*.4,y-w*.5,x+w,y-w*f);ctx.stroke();
         }
-        ctx.globalAlpha=1;
-        // Hardwood floor.
-        const floor=ctx.createLinearGradient(0,wallY,0,H);
-        floor.addColorStop(0,'#a8653c');floor.addColorStop(.35,'#c98450');floor.addColorStop(1,'#dca26b');
-        ctx.fillStyle=floor;ctx.fillRect(0,wallY,W,H-wallY);
-        ctx.strokeStyle='#5a2f1a22';ctx.lineWidth=1;
-        for(let x=-16;x<=16;x+=.9)line(proj(x,0,WALL_Z),proj(x,0,2.6));
-        // Court markings.
-        ctx.fillStyle='#a8452c55';
+      }
+      function drawFarmland(){
+        // Distant tree line on the horizon.
+        for(let i=0;i<40;i++){
+          const x=(i/39)*W*1.05-W*.02,r=H*(.012+.014*rnd(i+3));
+          ctx.fillStyle=i%3?'#5f8a4a':'#4f7a40';ctx.beginPath();ctx.arc(x,HZ-r*.35,r,0,Math.PI*2);ctx.fill();
+        }
+        // Strips of wheat and yellow mustard, nearest last.
+        const bands=[[120,400,'#93ad5c'],[70,120,'#a9be56'],[46,70,'#e3c53b'],[34,46,'#7fa944'],[27,34,'#e8cc45'],[21,27,'#8db54a'],[17,21,'#9cbf55']];
+        for(const [near,far,color] of bands){
+          const y1=proj(0,0,far).y,y2=proj(0,0,near).y;
+          ctx.fillStyle=color;ctx.fillRect(0,y1,W,y2-y1+1);
+          ctx.strokeStyle='#00000012';ctx.lineWidth=1;
+          for(let k=1;k<6;k++){const y=proj(0,0,near+(far-near)*k/6).y;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+        }
+        // Raised field boundaries (medh) running away from the camera.
+        ctx.strokeStyle='#8a6a4255';ctx.lineWidth=Math.max(1,H*.002);
+        for(let x=-84;x<=84;x+=12)line(proj(x,0,400),proj(x,0,17));
+      }
+      function drawGround(){
+        const top=proj(0,0,17).y;
+        const g=ctx.createLinearGradient(0,top,0,H);
+        g.addColorStop(0,'#b9a066');g.addColorStop(1,'#d6b47c');
+        ctx.fillStyle=g;ctx.fillRect(0,top,W,H-top);
+        // Grass tufts scattered on the earth.
+        ctx.strokeStyle='#6f9a3f';ctx.lineWidth=Math.max(1,H*.002);
+        for(let i=0;i<90;i++){
+          const z=3+rnd(i)*14,x=(rnd(i+50)-.5)*2*(vis(z)+1);
+          if(Math.abs(x)<COURT_HALF+.7&&z<11.8)continue;
+          const p=proj(x,0,z),h=.14*p.s;
+          ctx.beginPath();ctx.moveTo(p.x-h*.5,p.y-h*.8);ctx.lineTo(p.x,p.y);ctx.lineTo(p.x+h*.5,p.y-h*.8);ctx.moveTo(p.x,p.y);ctx.lineTo(p.x,p.y-h);ctx.stroke();
+        }
+        // The outdoor court slab.
+        ctx.fillStyle='#cdb99a';
+        floorPath([[-COURT_HALF-.6,2.6],[COURT_HALF+.6,2.6],[COURT_HALF+.6,BASELINE_Z+1],[-COURT_HALF-.6,BASELINE_Z+1]],true);
+        ctx.fillStyle='#b5583d';
         floorPath([[-2.45,4.8],[2.45,4.8],[2.45,BASELINE_Z],[-2.45,BASELINE_Z]],true);
-        ctx.strokeStyle='#fff3dccc';ctx.lineWidth=Math.max(1.5,H*.004);ctx.lineJoin='round';
-        floorPath([[-7.5,2.6],[-7.5,BASELINE_Z],[7.5,BASELINE_Z],[7.5,2.6]]);
+        ctx.strokeStyle='#fffaf0e6';ctx.lineWidth=Math.max(1.5,H*.004);ctx.lineJoin='round';
+        floorPath([[-COURT_HALF,2.6],[-COURT_HALF,BASELINE_Z],[COURT_HALF,BASELINE_Z],[COURT_HALF,2.6]]);
         floorPath([[-2.45,BASELINE_Z],[-2.45,4.8],[2.45,4.8],[2.45,BASELINE_Z]]);
         const circle=[];for(let a=0;a<=64;a++){const t=a/64*Math.PI*2;circle.push([Math.sin(t)*1.8,4.8+Math.cos(t)*1.8]);}
         floorPath(circle);
-        const arc=[[-6.6,BASELINE_Z]],tm=Math.asin(6.6/6.75);
-        for(let a=0;a<=60;a++){const t=-tm+a/60*tm*2;arc.push([6.75*Math.sin(t),RIM.z-6.75*Math.cos(t)]);}
-        arc.push([6.6,BASELINE_Z]);floorPath(arc);
-        ctx.fillStyle='#00000018';ctx.fillRect(0,wallY,W,3);
+        const R3=6,C3=4.6,tm=Math.asin(C3/R3),arc=[[-C3,BASELINE_Z]];
+        for(let a=0;a<=60;a++){const t=-tm+a/60*tm*2;arc.push([R3*Math.sin(t),RIM.z-R3*Math.cos(t)]);}
+        arc.push([C3,BASELINE_Z]);floorPath(arc);
+      }
+
+      function drawTree(x,z,size,seed){
+        const a=spot(x,z),k=size;
+        stroke(a,[[0,0],[.05*k,.45*k],[0,.75*k]],.22*k,'#6b4a2f');
+        stroke(a,[[0,.5*k],[-.25*k,.8*k]],.1*k,'#6b4a2f');stroke(a,[[0,.55*k],[.28*k,.82*k]],.1*k,'#6b4a2f');
+        const greens=['#3f7a37','#4c8a3d','#5c9a45'];
+        for(let i=0;i<7;i++){
+          const ang=i/7*Math.PI*2+seed,r=.32*k;
+          blob(a,Math.cos(ang)*r*1.2,.95*k+Math.sin(ang)*r*.7,.36*k,.3*k,greens[(i+seed|0)%3],false);
+        }
+        blob(a,0,1.0*k,.5*k,.38*k,'#4f8f40',false);
+        blob(a,-.12*k,1.12*k,.22*k,.16*k,'#6aaa52',false);
+      }
+      function drawHouse(){
+        // A plastered brick village home (pakka ghar) with a flat roof and a thatched shed.
+        const a=spot(1.2,24);
+        blob(a,0,0,7,.5,'#c4a56c',false);
+        // Rooftop room (barsati) with its own parapet.
+        shape(a,[[-4.2,3.4],[-.6,3.4],[-.6,5.6],[-4.2,5.6]],'#e6c08e');
+        shape(a,[[-4.4,5.6],[-.4,5.6],[-.4,5.85],[-4.4,5.85]],'#d4ab76');
+        shape(a,[[-3,3.6],[-1.9,3.6],[-1.9,5.1],[-3,5.1]],'#3c7cb6');
+        // Main house.
+        shape(a,[[-4.8,0],[4.2,0],[4.2,3.2],[-4.8,3.2]],'#ecc897');
+        shape(a,[[-4.8,0],[4.2,0],[4.2,.55],[-4.8,.55]],'#b86f4c');
+        shape(a,[[-5,3.2],[4.4,3.2],[4.4,3.7],[-5,3.7]],'#ddb37c');
+        for(let u=-4.6;u<4.2;u+=.8)shape(a,[[u,3.38],[u+.4,3.38],[u+.4,3.55],[u,3.55]],'#c99b65',false);
+        // Painted double door with a small ledge (chajja) above it.
+        shape(a,[[-.75,0],[.75,0],[.75,2.3],[-.75,2.3]],'#2f6aa3');
+        stroke(a,[[0,.05],[0,2.25]],.05,OUT);
+        blob(a,-.18,1.1,.05,.05,'#f0c64a');blob(a,.18,1.1,.05,.05,'#f0c64a');
+        shape(a,[[-1.05,2.35],[1.05,2.35],[1.05,2.5],[-1.05,2.5]],'#9d9a93');
+        // Windows with blue frames and grills.
+        for(const u of[-3.3,2.6]){
+          shape(a,[[u-.55,1.2],[u+.55,1.2],[u+.55,2.2],[u-.55,2.2]],'#3a5a7a');
+          for(let g=-.33;g<=.34;g+=.22)stroke(a,[[u+g,1.25],[u+g,2.15]],.03,'#9fc2df');
+          shape(a,[[u-.7,2.2],[u+.7,2.2],[u+.7,2.32],[u-.7,2.32]],'#9d9a93');
+        }
+        // Painted dot border around the door.
+        for(let v=.4;v<2.3;v+=.3){blob(a,-.92,v,.05,.05,'#d9432f',false);blob(a,.92,v,.05,.05,'#d9432f',false);}
+        // Dung cakes (uple) drying on the side wall.
+        for(let i=0;i<6;i++)blob(a,-4.3+(i%3)*.42,.95+Math.floor(i/3)*.45,.17,.17,'#7a5638');
+        // Thatched shed (chhappar) with a rope cot (charpai) under it.
+        stroke(a,[[4.4,0],[4.4,2.4]],.12,'#6b4a2f');stroke(a,[[7,0],[7,1.9]],.12,'#6b4a2f');
+        shape(a,[[4.1,2.6],[7.4,2.0],[7.5,1.75],[4.2,2.25]],'#c9a24a');
+        for(let u=4.3;u<7.3;u+=.25)stroke(a,[[u,2.55-(u-4.1)*.18],[u+.05,2.25-(u-4.2)*.15]],.025,'#9c7a33');
+        shape(a,[[4.7,.45],[6.7,.45],[6.75,.6],[4.65,.6]],'#8a5f3a');
+        stroke(a,[[4.75,.45],[4.75,0]],.06,'#6b4a2f');stroke(a,[[6.65,.45],[6.65,0]],.06,'#6b4a2f');
+        for(let u=4.85;u<6.7;u+=.2)stroke(a,[[u,.5],[u+.1,.56]],.02,'#e6d3a8');
+        // Hand pump (nal) and a tulsi planter in front.
+        const hp=spot(-.9,21.5);
+        stroke(hp,[[0,0],[0,.9]],.12,'#3d6b4a');stroke(hp,[[0,.85],[-.45,1.05]],.06,'#3d6b4a');stroke(hp,[[0,.7],[.25,.62]],.07,'#3d6b4a');
+        blob(hp,.1,0,.35,.08,'#8a8a86',false);
+        const tp=spot(3,21.8);
+        shape(tp,[[-.3,0],[.3,0],[.25,.7],[-.25,.7]],'#e07a2f');
+        blob(tp,0,.95,.22,.28,'#4f8f40',false);
+      }
+
+      function drawCow(x,z,dir,now,seed,buffalo){
+        const a=spot(x,z),d=dir,t=now/1000+seed*7;
+        const body=buffalo?'#2f2f35':'#f1e9d8',dark=buffalo?'#1f1f24':'#d8cdb6';
+        const graze=Math.max(0,Math.sin(t*.35))>.6?1:0,headV=lerp(1.08,.45,graze*(.5+.5*Math.sin(t*1.2)));
+        const tail=Math.sin(t*2.3)*.18;
+        stroke(a,[[-d*.9,1.15],[-d*(1.02+tail*.2),.75],[-d*(1.0+tail),.45]],.05,dark);
+        blob(a,-d*(1.0+tail),.42,.06,.1,OUT,false);
+        for(const [u,ph] of [[.55,0],[-.55,1],[.4,2],[-.65,3]])stroke(a,[[d*u,.8],[d*u+Math.sin(t+ph)*.01,.04]],.13,ph>1?dark:body);
+        for(const u of[.55,-.55,.4,-.65])blob(a,d*u,.03,.07,.04,'#3a2a1f',false);
+        blob(a,0,1.0,buffalo?.98:.88,buffalo?.45:.38,body);
+        if(!buffalo){blob(a,d*.45,1.36,.2,.14,body);blob(a,-d*.2,1.05,.18,.14,'#c9a582',false);}
+        stroke(a,[[d*.7,1.15],[d*.95,headV+.05]],buffalo?.36:.3,body);
+        blob(a,d*1.08,headV,.28,.18,body,true,-d*.2);
+        blob(a,d*1.3,headV-.06,.11,.09,buffalo?'#4a4a52':'#e8b9a0');
+        blob(a,d*1.08,headV+.04,.03,.03,OUT,false);
+        if(buffalo){
+          stroke(a,[[d*.98,headV+.14],[d*.75,headV+.3],[d*.62,headV+.15]],.07,'#8c8a82');
+        }else{
+          stroke(a,[[d*1.0,headV+.15],[d*.95,headV+.32],[d*1.05,headV+.38]],.05,'#d2c7a8');
+          stroke(a,[[d*.92,headV+.1],[d*.75,headV+.07+Math.sin(t*3)*.03]],.07,body);
+        }
+        // Rope from the neck to a wooden peg (khoonta).
+        const peg=[d*1.9,0];
+        stroke(a,[[peg[0],0],[peg[0],.35]],.07,'#6b4a2f');
+        ctx.strokeStyle='#c8a46a';ctx.lineWidth=Math.max(.8,.03*a.s);ctx.beginPath();
+        const n=a.P(d*.9,headV+.02),m=a.P((d*.9+peg[0])/2,.15),pe=a.P(peg[0],.3);
+        ctx.moveTo(n[0],n[1]);ctx.quadraticCurveTo(m[0],m[1],pe[0],pe[1]);ctx.stroke();
+      }
+      function drawTrough(x,z){
+        const a=spot(x,z);
+        shape(a,[[-.6,0],[.6,0],[.7,.45],[-.7,.45]],'#a9a39a');
+        blob(a,0,.48,.62,.1,'#c9b25a');
+        const h=spot(x+(x<0?-.4:.4),z+1.6);
+        blob(h,0,.4,.7,.45,'#d9bf5e');for(let i=0;i<5;i++)stroke(h,[[-.5+i*.25,.15],[-.4+i*.25,.7]],.02,'#b8993f');
+      }
+      function drawKid(x,z,now,o){
+        const a=spot(x,z),t=now/1000,run=o.run||0,f=o.face||1;
+        const step=Math.sin(t*o.speed)*run;
+        stroke(a,[[-.08,.48],[-.08-step*.15,.03]],.09,o.skin);stroke(a,[[.08,.48],[.08+step*.15,.03]],.09,o.skin);
+        shape(a,[[-.18,.42],[.18,.42],[.2,.62],[-.2,.62]],o.shorts);
+        shape(a,[[-.2,.6],[.2,.6],[.18,.98],[-.18,.98]],o.shirt);
+        const ra=o.armR||[.32,.75],la=o.armL||[-.32,.75];
+        stroke(a,[[.17,.92],[ra[0],ra[1]]],.08,o.skin);stroke(a,[[-.17,.92],[la[0],la[1]]],.08,o.skin);
+        blob(a,0,1.12,.14,.15,o.skin);
+        blob(a,-f*.02,1.2,.15,.1,'#20140e',false);
+        blob(a,f*.08,1.12,.02,.02,OUT,false);
+        stroke(a,[[f*.03,1.06],[f*.08,1.07]],.015,OUT);
+      }
+      function drawKids(now,items){
+        const t=now/1000,z1=sideZ(10.8),z2=z1+2.2,z3=z1+1.1;
+        const x1=sideX(1,.15,z1),x2=sideX(1,.85,z2);
+        // Two kids tossing a ball between them.
+        const cyc=(t%1.8)/1.8,dirAB=Math.floor(t/1.8)%2===0;
+        const k=dirAB?cyc:1-cyc;
+        const bx=lerp(x1+.3,x2-.3,k),bz=lerp(z1,z2,k),by=1.0+1.3*Math.sin(Math.PI*cyc);
+        const throwR=dirAB&&cyc<.15,catchL=!dirAB&&cyc>.85;
+        items.push({z:z1,draw:()=>drawKid(x1,z1,now,{skin:'#a8693a',shirt:'#e64b3c',shorts:'#2c3e66',face:1,armR:throwR||catchL?[.38,1.25]:[.3,.95],armL:[-.3,.95]})});
+        items.push({z:z2,draw:()=>drawKid(x2,z2,now,{skin:'#9c5f33',shirt:'#f2c230',shorts:'#3e6b3a',face:-1,armR:[.3,.95],armL:!dirAB&&cyc<.15||dirAB&&cyc>.85?[-.38,1.25]:[-.3,.95]})});
+        items.push({z:bz,draw:()=>{const p=proj(bx,by,bz),r=Math.max(1.5,.09*p.s);ctx.fillStyle='#e23b5a';ctx.beginPath();ctx.arc(p.x,p.y,r,0,Math.PI*2);ctx.fill();ctx.strokeStyle=OUT;ctx.lineWidth=Math.max(.6,r*.25);ctx.stroke();}});
+        // A kid running alongside a rolling tyre with a stick.
+        const xa=sideX(1,.1,z3),xb=sideX(1,.95,z3),ph=t*.45,u=.5+.5*Math.sin(ph),face=Math.cos(ph)>=0?1:-1;
+        const xk=lerp(xa,xb,u);
+        items.push({z:z3,draw:()=>{
+          drawKid(xk,z3,now,{skin:'#b0703f',shirt:'#3aa0d8',shorts:'#7a3b2a',face,run:1,speed:12,armR:[face*.4,.7],armL:[-face*.25,.85]});
+          const a=spot(xk+face*.75,z3),spin=t*6;
+          blob(a,0,.32,.3,.32,'#2a2a2e');blob(a,0,.32,.16,.18,'#d6b47c',false);
+          stroke(a,[[Math.cos(spin)*.2,.32+Math.sin(spin)*.2],[-Math.cos(spin)*.2,.32-Math.sin(spin)*.2]],.03,'#55555c');
+          const hand=spot(xk,z3).P(face*.4,.7),tip=a.P(-face*.25,.45);
+          ctx.strokeStyle='#7a5a32';ctx.lineWidth=Math.max(.8,.03*a.s);ctx.beginPath();ctx.moveTo(hand[0],hand[1]);ctx.lineTo(tip[0],tip[1]);ctx.stroke();
+        }});
+      }
+      function drawCattle(now,items){
+        const z1=sideZ(11),z2=z1+2.4,z3=z1+1.2;
+        const xc=sideX(-1,.2,z1),xb=sideX(-1,.75,z2),xc2=sideX(-1,.2,z2+2.6);
+        items.push({z:z1,draw:()=>drawCow(xc,z1,1,now,1,false)});
+        items.push({z:z2,draw:()=>drawCow(xb,z2,-1,now,2,true)});
+        items.push({z:z2+2.6,draw:()=>drawCow(xc2,z2+2.6,1,now,3,true)});
+        items.push({z:z3,draw:()=>drawTrough(sideX(-1,.95,z3),z3)});
+        items.push({z:z2+3,draw:()=>drawTree(sideX(-1,.55,z2+3),z2+3,4.2,1)});
+      }
+
+      // ---------- Goats that wander across the court now and then ----------
+      let herd=null,nextHerdAt=performance.now()+6000;
+      function updateGoats(dt,now){
+        if(!herd&&now>=nextHerdAt){
+          const dir=Math.random()<.5?1:-1,count=2+Math.floor(Math.random()*2),goats=[];
+          for(let i=0;i<count;i++){
+            const z=6.4+i*.55+Math.random()*.3;
+            goats.push({z,x:-dir*(vis(z)+1.2+i*1.1),pause:0,phase:Math.random()*6,size:i===count-1?.75:1,coat:['#f3efe6','#7a5235','#2e2a28'][i%3]});
+          }
+          herd={dir,goats};
+        }
+        if(!herd)return;
+        let gone=true;
+        for(const g of herd.goats){
+          if(g.pause>0)g.pause-=dt;
+          else{g.x+=herd.dir*1.05*dt;g.phase+=dt*9;if(Math.random()<dt*.12)g.pause=.6+Math.random()*.8;}
+          if(herd.dir*g.x<vis(g.z)+1.2)gone=false;
+        }
+        if(gone){herd=null;nextHerdAt=now+18000+Math.random()*12000;}
+      }
+      function drawGoat(g,dir){
+        const a=spot(g.x,g.z),k=g.size,d=dir,walk=g.pause>0?0:1,sw=Math.sin(g.phase)*.07*walk;
+        const nib=g.pause>0?-.2:0,hy=(.78+nib)*k,hx=d*.5*k,dark=g.coat==='#2e2a28'?'#4a4440':'#5a4a3e';
+        const ear=g.coat==='#f3efe6'?'#d9cfbf':g.coat;
+        // Legs with dark hooves, the body over them.
+        for(const [u,s] of [[.24,sw],[-.24,-sw],[.16,-sw],[-.3,sw]]){
+          stroke(a,[[d*u*k,.42*k],[d*(u+s)*k,.04*k]],.065*k,g.coat);
+          blob(a,d*(u+s)*k,.03*k,.035*k,.025*k,dark,false);
+        }
+        stroke(a,[[-d*.36*k,.62*k],[-d*.44*k,.72*k]],.06*k,g.coat);
+        blob(a,0,.56*k,.4*k,.21*k,g.coat);
+        // Short thick neck, head, floppy ear, little horns and a beard.
+        stroke(a,[[d*.26*k,.62*k],[hx*.92,hy]],.17*k,g.coat);
+        blob(a,hx,hy,.15*k,.1*k,g.coat,true,d*.35);
+        blob(a,hx+d*.11*k,hy-.06*k,.065*k,.05*k,ear,false);
+        blob(a,hx-d*.06*k,hy-.02*k,.085*k,.035*k,ear,true,d*.9);
+        stroke(a,[[hx-d*.02*k,hy+.08*k],[hx-d*.07*k,hy+.15*k],[hx-d*.12*k,hy+.14*k]],.03*k,'#9b8b73');
+        stroke(a,[[hx+d*.1*k,hy-.09*k],[hx+d*.11*k,hy-.17*k]],.03*k,'#9b8b73');
+        blob(a,hx+d*.04*k,hy+.02*k,.018,.018,OUT,false);
+      }
+      function addGoats(items){
+        if(!herd)return;
+        for(const g of herd.goats)items.push({z:g.z,draw:()=>drawGoat(g,herd.dir)});
       }
 
       // ---------- Hoop ----------
@@ -406,21 +633,27 @@
         ctx.globalAlpha=1;
       }
 
+      const TREES=[[-7.5,23,4.6,0],[8.6,25.5,5,2],[-12.5,31,5.4,4],[13.5,30,4.8,1],[4.5,33,5.8,3],[-3.5,38,5.2,5],[-19,27,5,6],[20,26,5.2,7]];
       function drawScene(now){
         canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);
         ctx.setTransform(dpr,0,0,dpr,0,0);
-        drawCourt(now);
-        // Far to near, so the ball sits correctly in front of or behind the hoop.
-        if(ball&&ball.z>BOARD_Z+.05)drawFlyingBall();
-        drawBoard();
-        drawRimHalf(true);
-        if(ball&&ball.z<=BOARD_Z+.05&&ball.z>=RIM.z-.02)drawFlyingBall();
-        drawNet(now);
-        drawRimHalf(false);
-        drawAimGuide();
-        if(ball&&ball.z<RIM.z-.02&&ball.z>ZP+.5)drawFlyingBall();
-        drawPlayer(now);
-        if(ball&&ball.z<=ZP+.5)drawFlyingBall();
+        drawSky(now);
+        drawFarmland();
+        drawGround();
+        // Everything that stands up is drawn far to near, so the ball, goats,
+        // hoop and shooter overlap each other correctly.
+        const items=[{z:24,draw:drawHouse}];
+        for(const [x,z,size,seed] of TREES)items.push({z,draw:()=>drawTree(x,z,size,seed)});
+        drawCattle(now,items);
+        drawKids(now,items);
+        addGoats(items);
+        items.push({z:BOARD_Z,draw:()=>{drawBoard();drawRimHalf(true);}});
+        items.push({z:RIM.z-.02,draw:()=>{drawNet(now);drawRimHalf(false);}});
+        items.push({z:4.6,draw:drawAimGuide});
+        items.push({z:ZP+.5,draw:()=>drawPlayer(now)});
+        if(ball)items.push({z:ball.z,draw:drawFlyingBall});
+        items.sort((a,b)=>b.z-a.z);
+        for(const item of items)item.draw();
         if(holdCharge>0){
           chargeHud.classList.add('charging');
           const pct=clamp(holdCharge,0,1);
@@ -457,6 +690,7 @@
       }
 
       function update(dt,now){
+        updateGoats(dt,now);
         const move=(keys.has('arrowright')||keys.has('d')?1:0)-(keys.has('arrowleft')||keys.has('a')?1:0);
         if(!shot){
           if(move)targetPx=clamp(targetPx+move*2.4*dt,-maxPx(),maxPx());
