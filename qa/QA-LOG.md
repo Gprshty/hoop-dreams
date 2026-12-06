@@ -31,6 +31,30 @@ Ready for owner · Live · Dropped
 
 -->
 
+## REQ-3: Uttar Pradesh village setting
+
+- **Date:** 2026-12-06
+- **Requirement (owner's words):** "change the background of the game, behind
+  the basket, do not show people, show a home from Uttar pradesh region, with
+  trees and agricultural land around it, on left side of the court tie cows and
+  baffoloes and on right kids playing, one in a while, few goats come inside the
+  court but games goes smoothly, all this in natural cartoon style"
+- **Status:** In QA (round 1)
+- **Branch / PR:** claude/hoop-scored-end-message-yiq4g4
+
+**Acceptance criteria**
+
+| # | Criterion | Severity |
+|---|-----------|----------|
+| 1 | No crowd or stands: behind the basket there is a village home in Uttar Pradesh style (plastered brick house, flat roof, painted door and windows) | critical |
+| 2 | Trees and farm fields surround the home and stretch to the horizon under an open sky | major |
+| 3 | Left of the court: cows and buffaloes tied to pegs with ropes, gently moving (tail, head) | major |
+| 4 | Right of the court: kids playing, animated | major |
+| 5 | Every so often a few goats wander across the court and leave again | major |
+| 6 | Goats never block or affect play: shooting, the ball, scoring and controls work the same while they cross, and the hoop stays visible | critical |
+| 7 | Everything is drawn in one consistent, natural cartoon style that matches the player; animals and kids are recognizable on desktop and phone | minor |
+| 8 | The game loads and plays with no errors on desktop and phone, and stays smooth | critical |
+
 ## REQ-2: Behind-the-player view instead of side view
 
 - **Date:** 2026-12-05
