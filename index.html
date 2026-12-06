@@ -63,10 +63,10 @@
         <span class="key-item"><kbd>SPACE</kbd> Shoot</span>
         <span class="key-item"><kbd>R</kbd> Reset</span>
       </div>
-      <div class="readout">AIM <strong id="aim">45°</strong><span style="color:#667084"> · </span>POWER <strong id="power">80%</strong></div>
+      <div class="readout">AIM <strong id="aim">45°</strong><span style="color:#667084"> · </span>POWER <strong id="power">80%</strong><span style="color:#667084"> · </span>WIND <strong id="wind">calm</strong></div>
     </div>
-    <p class="hint desktop-hint">Left/right to move · Up/down to aim · Space to shoot · Hold Space to charge</p>
-    <p class="hint mobile-hint">Swipe sideways to move · Swipe up/down to aim · Tap to shoot · Hold to add power</p>
+    <p class="hint desktop-hint">Left/right to move · Up/down to aim · Space to shoot · Hold Space to charge · Wind changes every shot: step into it and adjust your aim</p>
+    <p class="hint mobile-hint">Swipe sideways to move · Swipe up/down to aim · Tap to shoot · Hold to add power · Wind changes every shot</p>
   </main>
   <script>
     (() => {
@@ -75,6 +75,7 @@
       const scoreEl=document.querySelector('#score');
       const aimEl=document.querySelector('#aim');
       const powerEl=document.querySelector('#power');
+      const windEl=document.querySelector('#wind');
       const toast=document.querySelector('#toast');
       const chargeHud=document.querySelector('#charge-hud');
       const chargeFill=document.querySelector('#charge-fill');
@@ -119,13 +120,37 @@
       function maxPx(){const s=F/ZP;return clamp((W/2-.55*s)/s,.3,2.2);}
 
       function releasePoint(x=px){return {x:x+.06,y:2.3,z:ZP+.12};}
+      // The shot flies straight down the court from where he stands, so the
+      // player lines it up by stepping left or right. The guide ignores wind.
       function shotPlan(x=px){
         const r=releasePoint(x),dz=RIM.z-r.z,T=.78+dz*.03;
-        return {r,T,vx:(RIM.x-r.x)/T,vy:(RIM.y-r.y+.5*G*T*T)/T+aim*.05,vz:dz/T*(power/80)};
+        return {r,T,vx:0,vy:(RIM.y-r.y+.5*G*T*T)/T+aim*.05,vz:dz/T*(power/80)};
+      }
+
+      // ---------- Wind ----------
+      // A new wind blows for every shot: wx pushes the ball sideways, wz
+      // carries it long (tailwind, toward the hoop) or short (headwind), in m/s.
+      // It starts gentle and grows with the score.
+      const WIND_SIDE=.55,WIND_DEPTH=.35;
+      let wind={x:0,z:0};
+      function newWind(){
+        const level=clamp(.3+score/20,.3,1);
+        const side=(Math.random()<.5?-1:1)*(.35+.65*Math.random())*4*level;
+        const depth=(Math.random()*2-1)*2.6*level;
+        wind={x:side,z:depth};
+        updateReadouts();
+      }
+      function windText(){
+        const kmh=Math.round(Math.hypot(wind.x,wind.z)*3.6);
+        if(kmh<2)return 'calm';
+        const a=Math.atan2(wind.z,wind.x),arrows=['→','↗','↑','↖','←','↙','↓','↘'];
+        const arrow=arrows[(Math.round(a/(Math.PI/4))+8)%8];
+        return `${arrow} ${kmh} km/h`;
       }
       function updateReadouts(){
-        aimEl.textContent=`${45+aim}°`;
+        aimEl.textContent=`${45+Math.round(aim)}°`;
         powerEl.textContent=`${Math.round(power)}%`;
+        windEl.textContent=windText();
       }
       function unlockAudio(){
         try{
@@ -167,7 +192,7 @@
         ball={x:p.r.x,y:p.r.y,z:p.r.z,vx:p.vx,vy:p.vy,vz:p.vz,elapsed:0,resolved:false,through:false,spin:0};
       }
       function reset(){
-        score=0;scoreEl.textContent='0';ball=null;shot=null;netPulse=0;aim=0;power=80;px=0;targetPx=0;updateReadouts();
+        score=0;scoreEl.textContent='0';ball=null;shot=null;netPulse=0;aim=0;power=80;px=0;targetPx=0;newWind();
       }
 
       // ---------- Court ----------
@@ -279,12 +304,13 @@
         stroke(a,[[0,0],[.05*k,.45*k],[0,.75*k]],.22*k,'#6b4a2f');
         stroke(a,[[0,.5*k],[-.25*k,.8*k]],.1*k,'#6b4a2f');stroke(a,[[0,.55*k],[.28*k,.82*k]],.1*k,'#6b4a2f');
         const greens=['#3f7a37','#4c8a3d','#5c9a45'];
+        const lean=(wind.x*.012+Math.sin(performance.now()*.002*(1+Math.abs(wind.x)*.3)+seed)*.004*(1+Math.abs(wind.x)))*k;
         for(let i=0;i<7;i++){
           const ang=i/7*Math.PI*2+seed,r=.32*k;
-          blob(a,Math.cos(ang)*r*1.2,.95*k+Math.sin(ang)*r*.7,.36*k,.3*k,greens[(i+seed|0)%3],false);
+          blob(a,Math.cos(ang)*r*1.2+lean,.95*k+Math.sin(ang)*r*.7,.36*k,.3*k,greens[(i+seed|0)%3],false);
         }
-        blob(a,0,1.0*k,.5*k,.38*k,'#4f8f40',false);
-        blob(a,-.12*k,1.12*k,.22*k,.16*k,'#6aaa52',false);
+        blob(a,lean,1.0*k,.5*k,.38*k,'#4f8f40',false);
+        blob(a,-.12*k+lean*1.2,1.12*k,.22*k,.16*k,'#6aaa52',false);
       }
       function drawHouse(){
         // A plastered brick village home (pakka ghar) with a flat roof and a thatched shed.
@@ -481,6 +507,39 @@
         const m1=proj(0,RIM.y,BOARD_Z),m2=proj(0,RIM.y,RIM.z+RIM_R);
         ctx.strokeStyle='#9aa6b2';ctx.lineWidth=Math.max(2,a.s*.05);line(m1,m2);
       }
+      // A windsock above the backboard shows which way and how hard it blows.
+      function drawWindsock(now){
+        const base=proj(BOARD_W/2-.05,BOARD_TOP,BOARD_Z),top=proj(BOARD_W/2-.05,BOARD_TOP+.75,BOARD_Z),s=top.s;
+        ctx.strokeStyle='#55606b';ctx.lineWidth=Math.max(1.5,.04*s);ctx.lineCap='round';line(base,top);
+        const strength=clamp(Math.hypot(wind.x,wind.z)/4,0,1),dir=wind.x>=0?1:-1;
+        const len=.75*s*(.35+.65*strength),droop=(1-strength)*.55*s,flap=Math.sin(now*.02*(.5+strength))*.05*s*(.3+strength);
+        const segs=4;
+        for(let i=segs-1;i>=0;i--){
+          const t0=i/segs,t1=(i+1)/segs,r0=.11*s*(1-t0*.45),r1=.11*s*(1-t1*.45);
+          const x0=top.x+dir*len*t0,x1=top.x+dir*len*t1,y0=top.y+droop*t0*t0+flap*t0,y1=top.y+droop*t1*t1+flap*t1;
+          ctx.fillStyle=i%2?'#ffffff':'#e8492f';
+          ctx.beginPath();ctx.moveTo(x0,y0-r0);ctx.lineTo(x1,y1-r1);ctx.lineTo(x1,y1+r1);ctx.lineTo(x0,y0+r0);ctx.closePath();ctx.fill();
+        }
+      }
+      // Leaves and dust blowing across the court with the wind.
+      const leaves=Array.from({length:14},(_,i)=>({x:(Math.random()-.5)*20,y:.3+Math.random()*3,z:5+Math.random()*12,spin:Math.random()*6,seed:i}));
+      function updateLeaves(dt){
+        for(const l of leaves){
+          l.x+=(wind.x*.9+Math.sin(l.spin)*.2)*dt;l.z+=wind.z*.5*dt;l.y+=Math.sin(l.spin*1.3)*.3*dt-.05*dt;l.spin+=dt*(2+Math.abs(wind.x));
+          const edge=vis(l.z)+1;
+          if(Math.abs(wind.x)<.4&&Math.abs(l.x)<edge)continue;
+          if(l.x>edge||l.x<-edge||l.y<.1||l.z<4.5||l.z>18){
+            l.z=5+Math.random()*12;l.y=.5+Math.random()*3;l.x=(wind.x>=0?-1:1)*(vis(l.z)+.5);
+          }
+        }
+      }
+      function drawLeaf(l){
+        const p=proj(l.x,l.y,l.z),r=Math.max(1.5,.07*p.s);
+        ctx.save();ctx.translate(p.x,p.y);ctx.rotate(l.spin);
+        ctx.fillStyle=l.seed%3?'#7aa53f':'#c9a24a';ctx.beginPath();ctx.ellipse(0,0,r,r*.45,0,0,Math.PI*2);ctx.fill();
+        ctx.restore();
+      }
+
       function drawNet(now){
         netPulse=Math.max(0,netPulse-.016);
         const wave=netPulse*Math.sin(now*.025),bottomY=2.62,n=12;
@@ -625,10 +684,10 @@
         if(shot)return;
         const p=shotPlan();
         ctx.fillStyle='#fff4d4';
-        for(let i=2;i<=13;i++){
+        for(let i=2;i<=8;i++){
           const t=p.T*i/16,x=p.r.x+p.vx*t,y=p.r.y+p.vy*t-.5*G*t*t,z=p.r.z+p.vz*t;
           const q=proj(x,y,z);
-          ctx.globalAlpha=.5*(1-i/16);ctx.beginPath();ctx.arc(q.x,q.y,Math.max(1.5,.045*q.s),0,Math.PI*2);ctx.fill();
+          ctx.globalAlpha=.55*(1-i/10);ctx.beginPath();ctx.arc(q.x,q.y,Math.max(1.5,.045*q.s),0,Math.PI*2);ctx.fill();
         }
         ctx.globalAlpha=1;
       }
@@ -647,7 +706,8 @@
         drawCattle(now,items);
         drawKids(now,items);
         addGoats(items);
-        items.push({z:BOARD_Z,draw:()=>{drawBoard();drawRimHalf(true);}});
+        items.push({z:BOARD_Z,draw:()=>{drawBoard();drawWindsock(now);drawRimHalf(true);}});
+        for(const l of leaves)items.push({z:l.z,draw:()=>drawLeaf(l)});
         items.push({z:RIM.z-.02,draw:()=>{drawNet(now);drawRimHalf(false);}});
         items.push({z:4.6,draw:drawAimGuide});
         items.push({z:ZP+.5,draw:()=>drawPlayer(now)});
@@ -665,13 +725,14 @@
       function stepBall(dt,now){
         const b=ball,oy=b.y,oz=b.z;
         b.elapsed+=dt;b.spin-=dt*8;
+        if(!b.through&&b.y>BALL_R+.02){b.vx+=wind.x*WIND_SIDE*dt;b.vz+=wind.z*WIND_DEPTH*dt;}
         b.vy-=G*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.z+=b.vz*dt;
         if(b.through){
           // Drop straight through the net.
           b.x=lerp(b.x,RIM.x,.3);b.z=lerp(b.z,RIM.z,.3);
         }else if(!b.resolved&&oy>=RIM.y&&b.y<RIM.y&&b.vy<0){
           const d=Math.hypot(b.x-RIM.x,b.z-RIM.z);
-          if(d<.3){b.through=true;b.vx=0;b.vz=0;b.vy=Math.min(b.vy,-2.5);resolveShot(true);}
+          if(d<.2){b.through=true;b.vx=0;b.vz=0;b.vy=Math.min(b.vy,-2.5);resolveShot(true);}
           else if(d<RIM_R+BALL_R+.06){
             // Clanks off the rim.
             const nx=(b.x-RIM.x)/d,nz=(b.z-RIM.z)/d;
@@ -690,12 +751,12 @@
       }
 
       function update(dt,now){
-        updateGoats(dt,now);
+        updateGoats(dt,now);updateLeaves(dt);
         const move=(keys.has('arrowright')||keys.has('d')?1:0)-(keys.has('arrowleft')||keys.has('a')?1:0);
         if(!shot){
           if(move)targetPx=clamp(targetPx+move*2.4*dt,-maxPx(),maxPx());
-          if(keys.has('arrowup')||keys.has('w'))aim=clamp(aim+.32,-10,18);
-          if(keys.has('arrowdown')||keys.has('s'))aim=clamp(aim-.32,-10,18);
+          const aimMove=(keys.has('arrowup')||keys.has('w')?1:0)-(keys.has('arrowdown')||keys.has('s')?1:0);
+          if(aimMove){aim=clamp(aim+aimMove*12*dt,-10,18);updateReadouts();}
           px+=(targetPx-px)*(1-Math.exp(-10*dt));
           moving=Math.abs(targetPx-px)>.02;
           if(moving)moveClock+=dt;
@@ -714,7 +775,7 @@
         if(ball){
           stepBall(dt,now);
           if(ball.elapsed>4.5||ball.resolved&&now-ball.resolvedAt>1100&&shot.t>1.4){
-            ball=null;shot=null;keys.clear();power=80;updateReadouts();
+            ball=null;shot=null;keys.clear();power=80;newWind();
           }
         }
       }
@@ -766,7 +827,7 @@
       });
       window.addEventListener('blur',()=>{keys.clear();spaceHeld=false;holdCharge=0;});
 
-      resize();updateReadouts();requestAnimationFrame(frame);
+      resize();newWind();requestAnimationFrame(frame);
     })();
   </script>
 </body>

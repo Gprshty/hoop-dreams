@@ -1,0 +1,23 @@
+{
+  "name": "req4-wind",
+  "viewports": ["desktop", "phone"],
+  "steps": [
+    { "wait": 1500 },
+    { "shot": "01-loaded" },
+    { "burst": "02-idle-wind", "count": 4, "every": 400 },
+    { "press": "Space" },
+    { "burst": "03-centre-shot", "count": 16, "every": 90 },
+    { "wait": 1800 },
+    { "shot": "04-after-first" },
+    { "press": "Space" },
+    { "burst": "05-centre-shot2", "count": 16, "every": 90 },
+    { "wait": 1800 },
+    { "press": "ArrowUp", "hold": 700 },
+    { "shot": "06-aim-up" },
+    { "swipe": [[0.5, 0.7], [0.5, 0.5]] },
+    { "wait": 300 },
+    { "shot": "07-swipe-aim" },
+    { "tap": [0.5, 0.6] },
+    { "burst": "08-tap-shot", "count": 16, "every": 90 }
+  ]
+}

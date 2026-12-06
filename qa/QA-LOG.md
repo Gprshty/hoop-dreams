@@ -31,6 +31,54 @@ Ready for owner · Live · Dropped
 
 -->
 
+## REQ-4: Wind makes every shot a little challenge
+
+- **Date:** 2026-12-06
+- **Requirement (owner's words):** "it looks too easy, once the target is set,
+  player never misses and game becomes dull and unchallenging, how can we make
+  each shoot a little more interesting and give player just a little challenge
+  to think and play not just keep pressing button and score, can it me windy
+  field that makes the ball swing? update the game accordingly"
+- **Status:** Ready for owner
+- **Branch / PR:** https://github.com/Gprshty/hoop-dreams/pull/7
+
+**Acceptance criteria**
+
+| # | Criterion | Severity |
+|---|-----------|----------|
+| 1 | Every shot has a wind that changes after each shot, and its strength and direction are shown to the player | critical |
+| 2 | The wind visibly swings the ball sideways (and pushes it long or short) in flight; a strong wind makes an uncorrected shot miss | critical |
+| 3 | The player can beat the wind by thinking: stepping upwind and adjusting aim or power makes the shot go in; the aim guide no longer shows the exact path into the hoop | major |
+| 4 | Pressing shoot again and again from the same spot without adjusting now misses often instead of always scoring | major |
+| 5 | Fair difficulty: the first shots have gentle wind, it grows as the score rises, a sensible correction scores, and there is enough room to correct on a phone | major |
+| 6 | The wind can also be read in the scene (windsock, swaying trees, drifting leaves) | minor |
+| 7 | The AIM readout updates live while holding up/down on a keyboard | minor |
+| 8 | Everything else still works (messages, +2 per make, village and goats), with no errors on desktop and phone | critical |
+
+**Development:** in `index.html` the shot now flies straight down the court
+from where the player stands; a new wind (side plus head/tail) blows for each
+shot and grows with the score; it shows in the HUD (arrow and km/h), on a
+windsock above the backboard, in swaying trees and blowing leaves. The aim
+guide shows only the start of the no-wind arc, the make window is tighter, and
+the AIM readout updates live. A physics check found every wind can be beaten
+within the phone's movement range.
+
+**Round 1 — AGREED WITH MINOR DIFFERENCES — 94%** (16/17)
+
+| # | Result | QA note | Developer response |
+|---|--------|---------|--------------------|
+| 5 | PARTIAL | Gentle first wind (2–4 km/h), grows to 9–16 km/h; corrected shots score, the phone has enough room (±1.0 m). But on a phone a small sideways or up/down swipe of 22px or less counts as a tap and shoots, so small nudges (0.1–0.3 m) can waste a shot. | Listed for the owner as a minor difference; fix offered at hand-off. |
+| 1–4, 6–8 | PASS | Wind changes every shot and is readable; strong wind visibly curves the ball, uncorrected shots made 0/42 at score 16+; a simple correction rule made 8/8 (desktop) and 8/9 (phone); repeated shots from centre made 3/20 and 2/20; windsock, leaves and trees follow the wind; AIM updates live; no errors. | — |
+
+Extra findings (not scored):
+- On phone the message bubble covers the windsock for about 1s after a new wind appears.
+- The aim-guide dots are faint on desktop.
+- Ignoring the wind misses about 85% even at the start; a first-time player who skips the hint will miss their first shots.
+- At top wind a good correction scores about 55–60%, because the HUD gives 8 directions and whole km/h.
+
+**Hand-off:** final score 94%, one minor difference (small phone swipes can
+shoot). Waiting for the owner to play it and decide whether to merge.
+
 ## REQ-3: Uttar Pradesh village setting
 
 - **Date:** 2026-12-06
@@ -39,7 +87,7 @@ Ready for owner · Live · Dropped
   trees and agricultural land around it, on left side of the court tie cows and
   baffoloes and on right kids playing, one in a while, few goats come inside the
   court but games goes smoothly, all this in natural cartoon style"
-- **Status:** Ready for owner
+- **Status:** Live
 - **Branch / PR:** https://github.com/Gprshty/hoop-dreams/pull/6
 
 **Acceptance criteria**
@@ -74,8 +122,8 @@ Extra findings (not scored), left as possible follow-ups for the owner:
 - 320px: the score bubble covers the top edge of the backboard for ~2 s (hoop stays visible).
 - REQ-1 rule still holds: the bubble never overlaps the title, including at 320px.
 
-**Hand-off:** final score 100%, no minor differences. Waiting for the owner to
-play it and decide whether to merge.
+**Hand-off:** final score 100%, no minor differences. Owner approved; merged
+to main on 2026-12-06 and live.
 
 ## REQ-2: Behind-the-player view instead of side view
 
