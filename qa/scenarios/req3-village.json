@@ -1,0 +1,27 @@
+{
+  "name": "req3-village",
+  "viewports": ["desktop", "phone"],
+  "steps": [
+    { "wait": 1500 },
+    { "shot": "01-village" },
+    { "burst": "02-animals-kids", "count": 8, "every": 180 },
+    { "wait": 4300 },
+    { "shot": "03-goats-arrive" },
+    { "burst": "04-goats-walk", "count": 8, "every": 150 },
+    { "press": "Space" },
+    { "burst": "05-shot-during-goats", "count": 12, "every": 90 },
+    { "wait": 1200 },
+    { "shot": "06-after-shot" },
+    { "press": "ArrowLeft", "hold": 600 },
+    { "wait": 300 },
+    { "press": "Space" },
+    { "burst": "07-side-shot-goats", "count": 12, "every": 90 },
+    { "wait": 1500 },
+    { "press": "ArrowRight", "hold": 1200 },
+    { "wait": 300 },
+    { "tap": [0.5, 0.6] },
+    { "burst": "08-right-tap-shot", "count": 10, "every": 110 },
+    { "wait": 1500 },
+    { "shot": "09-late" }
+  ]
+}
