@@ -39,8 +39,8 @@ Ready for owner · Live · Dropped
   each shoot a little more interesting and give player just a little challenge
   to think and play not just keep pressing button and score, can it me windy
   field that makes the ball swing? update the game accordingly"
-- **Status:** In QA (round 1)
-- **Branch / PR:** claude/hoop-scored-end-message-yiq4g4
+- **Status:** Ready for owner
+- **Branch / PR:** PRLINK
 
 **Acceptance criteria**
 
@@ -54,6 +54,30 @@ Ready for owner · Live · Dropped
 | 6 | The wind can also be read in the scene (windsock, swaying trees, drifting leaves) | minor |
 | 7 | The AIM readout updates live while holding up/down on a keyboard | minor |
 | 8 | Everything else still works (messages, +2 per make, village and goats), with no errors on desktop and phone | critical |
+
+**Development:** in `index.html` the shot now flies straight down the court
+from where the player stands; a new wind (side plus head/tail) blows for each
+shot and grows with the score; it shows in the HUD (arrow and km/h), on a
+windsock above the backboard, in swaying trees and blowing leaves. The aim
+guide shows only the start of the no-wind arc, the make window is tighter, and
+the AIM readout updates live. A physics check found every wind can be beaten
+within the phone's movement range.
+
+**Round 1 — AGREED WITH MINOR DIFFERENCES — 94%** (16/17)
+
+| # | Result | QA note | Developer response |
+|---|--------|---------|--------------------|
+| 5 | PARTIAL | Gentle first wind (2–4 km/h), grows to 9–16 km/h; corrected shots score, the phone has enough room (±1.0 m). But on a phone a small sideways or up/down swipe of 22px or less counts as a tap and shoots, so small nudges (0.1–0.3 m) can waste a shot. | Listed for the owner as a minor difference; fix offered at hand-off. |
+| 1–4, 6–8 | PASS | Wind changes every shot and is readable; strong wind visibly curves the ball, uncorrected shots made 0/42 at score 16+; a simple correction rule made 8/8 (desktop) and 8/9 (phone); repeated shots from centre made 3/20 and 2/20; windsock, leaves and trees follow the wind; AIM updates live; no errors. | — |
+
+Extra findings (not scored):
+- On phone the message bubble covers the windsock for about 1s after a new wind appears.
+- The aim-guide dots are faint on desktop.
+- Ignoring the wind misses about 85% even at the start; a first-time player who skips the hint will miss their first shots.
+- At top wind a good correction scores about 55–60%, because the HUD gives 8 directions and whole km/h.
+
+**Hand-off:** final score 94%, one minor difference (small phone swipes can
+shoot). Waiting for the owner to play it and decide whether to merge.
 
 ## REQ-3: Uttar Pradesh village setting
 
