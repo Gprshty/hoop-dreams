@@ -39,7 +39,7 @@ Ready for owner · Live · Dropped
   each shoot a little more interesting and give player just a little challenge
   to think and play not just keep pressing button and score, can it me windy
   field that makes the ball swing? update the game accordingly"
-- **Status:** Ready for owner
+- **Status:** Live
 - **Branch / PR:** https://github.com/Gprshty/hoop-dreams/pull/7
 
 **Acceptance criteria**
@@ -77,7 +77,7 @@ Extra findings (not scored):
 - At top wind a good correction scores about 55–60%, because the HUD gives 8 directions and whole km/h.
 
 **Hand-off:** final score 94%, one minor difference (small phone swipes can
-shoot). Waiting for the owner to play it and decide whether to merge.
+shoot). Owner accepted it as is; merged to main on 2026-12-06 and live.
 
 ## REQ-3: Uttar Pradesh village setting
 
