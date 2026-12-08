@@ -40,7 +40,7 @@ Ready for owner · Live · Dropped
 - **Developer note:** the name is shown as text "भूप खेरा (Bhoop Khera)
   Basketball Ground · हिलौली ब्लॉक, Unnao"; the pasted Google search link is
   not added to the game.
-- **Status:** Ready for owner
+- **Status:** Live (merged 2026-12-08, PR #10)
 - **Branch / PR:** claude/hoop-scored-end-message-yiq4g4
 
 **Acceptance criteria**
