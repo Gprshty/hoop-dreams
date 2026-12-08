@@ -84,7 +84,7 @@ is small (13px); the sway is subtle.
 - Final: AGREED WITH MINOR DIFFERENCES, 90%.
 - Minor difference: his hugging hand sits on her far upper arm, in front of her, rather
   than over her shoulders.
-- PR: PRLINK
+- PR: https://github.com/Gprshty/hoop-dreams/pull/10
 
 ## REQ-6: Slightly gentler wind
 
