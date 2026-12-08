@@ -40,7 +40,7 @@ Ready for owner · Live · Dropped
 - **Developer note:** the name is shown as text "भूप खेरा (Bhoop Khera)
   Basketball Ground · हिलौली ब्लॉक, Unnao"; the pasted Google search link is
   not added to the game.
-- **Status:** In QA (round 1)
+- **Status:** Ready for owner
 - **Branch / PR:** claude/hoop-scored-end-message-yiq4g4
 
 **Acceptance criteria**
@@ -66,6 +66,25 @@ Ready for owner · Live · Dropped
 - Name: tab title, header (eyebrow "हिलौली ब्लॉक · Unnao", heading "भूप खेरा (Bhoop
   Khera)" over "Basketball Ground") and scene label "BHOOP KHERA · PARMESHWAR'S
   SHOOTAROUND". Noto Sans Devanagari from Google Fonts with system fallbacks.
+**QA rounds**
+
+| Round | Verdict | Score | Failed / partial items |
+|-------|---------|-------|------------------------|
+| 1 | AGREED WITH MINOR DIFFERENCES | 90% | #2 partial: his near hand rests on her far upper arm at chest height (elbow at her belly), not over her shoulders |
+
+Round 1 evidence: qa/runs/req7-qa-r1-* (hug about 3.0 s measured; Hindi renders with and
+without the web font; no overflow at 1200/768/390/320 px; +2 per make, celebration at 6
+and 12, no shot mid-hug; 0 console/page errors). New scenario: qa/scenarios/req7-hug-name.json.
+
+Extra findings (not scored): at desktop size the arms bunch together; the Hindi eyebrow
+is small (13px); the sway is subtle.
+
+**Hand-off**
+
+- Final: AGREED WITH MINOR DIFFERENCES, 90%.
+- Minor difference: his hugging hand sits on her far upper arm, in front of her, rather
+  than over her shoulders.
+- PR: PRLINK
 
 ## REQ-6: Slightly gentler wind
 

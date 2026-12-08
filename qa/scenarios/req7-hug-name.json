@@ -1,0 +1,19 @@
+{
+  "name": "req7-hug-name",
+  "note": "Scripted part of REQ-7 QA. Header/title and scene label on load, a keyboard shot and a tap shot, reset. Reaching 3 makes needs the adaptive bot (scratchpad q7/hugbot.js; runs req7-qa-r1-hug-desktop/-phone/-narrow), header checks in req7-qa-r1-header.",
+  "viewports": ["desktop", "phone"],
+  "steps": [
+    { "wait": 1800 },
+    { "shot": "01-loaded-header" },
+    { "press": "Space" },
+    { "burst": "02-shot", "count": 12, "every": 150 },
+    { "wait": 1500 },
+    { "shot": "03-after-shot" },
+    { "press": "r" },
+    { "wait": 400 },
+    { "tap": [0.5, 0.6] },
+    { "burst": "04-tap-shot", "count": 12, "every": 180 },
+    { "wait": 1200 },
+    { "shot": "05-end" }
+  ]
+}
