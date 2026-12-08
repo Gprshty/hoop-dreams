@@ -1,0 +1,23 @@
+{
+  "name": "req6-gentler-wind",
+  "viewports": ["desktop", "phone"],
+  "steps": [
+    { "wait": 1500 },
+    { "shot": "01-loaded" },
+    { "press": "Space" },
+    { "burst": "02-centre-shot", "count": 16, "every": 90 },
+    { "wait": 1800 },
+    { "shot": "03-after-shot" },
+    { "swipe": [[0.5, 0.6], [0.54, 0.6]] },
+    { "burst": "04-small-side-swipe", "count": 8, "every": 100 },
+    { "swipe": [[0.5, 0.6], [0.5, 0.565]] },
+    { "burst": "05-small-up-swipe", "count": 8, "every": 100 },
+    { "swipe": [[0.5, 0.6], [0.515, 0.6]] },
+    { "burst": "06-tiny-6px-swipe", "count": 8, "every": 100 },
+    { "wait": 1800 },
+    { "tap": [0.5, 0.6] },
+    { "burst": "07-tap-shot", "count": 16, "every": 90 },
+    { "wait": 1800 },
+    { "shot": "08-end" }
+  ]
+}
