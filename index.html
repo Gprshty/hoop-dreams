@@ -5,7 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#12192a">
   <!-- Retry the Pages publish with the single-player shot-lock update. -->
-  <title>Hoop Dreams — 2D Basketball</title>
+  <title>भूप खेरा (Bhoop Khera) Basketball Ground — हिलौली ब्लॉक, Unnao</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@600;800&display=swap" rel="stylesheet">
   <style>
     :root{color-scheme:dark;--ink:#fff8ee;--muted:#b9c3d3;--orange:#ff9a4d}
     *{box-sizing:border-box}
@@ -13,7 +16,12 @@
     .game-shell{width:min(100%,1080px)}
     header{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:0 4px 14px}
     .eyebrow{margin:0 0 6px;color:#ffb36f;font-size:11px;font-weight:850;letter-spacing:.2em;text-transform:uppercase}
-    h1{margin:0;font-size:clamp(28px,5vw,44px);line-height:1;letter-spacing:-.05em}
+    h1{margin:0;font-size:clamp(26px,4.6vw,42px);line-height:1.05;letter-spacing:-.03em}
+    .hi{font-family:"Noto Sans Devanagari","Nirmala UI","Kohinoor Devanagari","Mangal",sans-serif;letter-spacing:0;text-transform:none}
+    h1 .hi{font-weight:800}
+    h1 .en{white-space:nowrap;font-size:.62em;font-weight:800;color:#d9dfe9;letter-spacing:-.01em}
+    h1 .ground{display:block;margin-top:4px;color:var(--orange);font-size:.6em;letter-spacing:-.01em}
+    .eyebrow .hi{font-size:13px;font-weight:600}
     .score-card{min-width:104px;padding:9px 16px;border:1px solid #ffffff25;border-radius:15px;background:#ffffff0c;text-align:center;box-shadow:0 10px 28px #0002}
     .score-label{display:block;color:var(--muted);font-size:10px;font-weight:850;letter-spacing:.17em}
     #score{display:block;font-size:31px;line-height:1.1;font-variant-numeric:tabular-nums}
@@ -46,12 +54,12 @@
 <body>
   <main class="game-shell">
     <header>
-      <div><p class="eyebrow">A friendly little shoot-around</p><h1>Hoop Dreams <span style="color:#ff9a4d">2D</span></h1></div>
+      <div><p class="eyebrow"><span class="hi" lang="hi">हिलौली ब्लॉक</span> · Unnao</p><h1><span class="hi" lang="hi">भूप खेरा</span> <span class="en">(Bhoop Khera)</span><span class="ground">Basketball Ground</span></h1></div>
       <div class="score-card" aria-live="polite"><span class="score-label">SCORE</span><span id="score">0</span></div>
     </header>
     <section class="stage" aria-label="Two-dimensional basketball game">
       <canvas id="game" aria-label="2D basketball game. Move with left and right arrows, aim with up and down arrows, and shoot with Space. On touch screens, swipe to move or aim and tap to shoot."></canvas>
-      <div class="scene-label">2D COURTSIDE · PARMESHWAR'S SHOOTAROUND</div>
+      <div class="scene-label">BHOOP KHERA · PARMESHWAR'S SHOOTAROUND</div>
       <div id="toast" class="toast" role="status">You hooped it!</div>
       <div id="charge-hud" class="charge-hud" aria-hidden="true"><span class="charge-label">HOLD · RELEASE TO SHOOT</span><div class="charge-track"><div id="charge-fill" class="charge-fill"></div></div></div>
       <div id="load-error" hidden>Couldn't load the player art. Refresh the page to try again.</div>
@@ -542,7 +550,7 @@
       }
 
       // ---------- Celebration: every 3rd basket Roshni runs in for a hug, with fireworks ----------
-      const RUN_IN=1.1,HUG_END=2.9,RUN_OUT=4.0,CELEB_END=5.2;
+      const RUN_IN=1.1,HUG_END=4.1,RUN_OUT=5.2,CELEB_END=6.4;
       let celebration=null,makes=0;
       function startCelebration(){
         // She comes from whichever side has more room beside the shooter.
@@ -551,10 +559,13 @@
       }
       function hugging(){return celebration&&celebration.t>RUN_IN-.05&&celebration.t<HUG_END;}
       function celebrationBusy(){return celebration&&celebration.t<HUG_END;}
+      // Hug progress 0–1, and a gentle side-to-side sway the two share (zero at both ends).
+      function hugK(){return hugging()?clamp((celebration.t-RUN_IN)/(HUG_END-RUN_IN),0,1):0;}
+      function hugSway(){return hugging()?.03*Math.sin(hugK()*Math.PI*3):0;}
       function roshniSpot(){
-        const c=celebration,zr=ZP+.08,hugX=px+c.side*.44,edgeX=c.side*(vis(zr)+.8),t=c.t;
+        const c=celebration,zr=ZP+.08,hugX=px+c.side*.36,edgeX=c.side*(vis(zr)+.8),t=c.t;
         if(t<RUN_IN)return {x:lerp(edgeX,hugX,ease(clamp(t/RUN_IN,0,1))),z:zr,run:t>0,face:-c.side};
-        if(t<HUG_END)return {x:hugX,z:zr,run:false,face:-c.side,hug:true};
+        if(t<HUG_END)return {x:hugX+hugSway(),z:zr,run:false,face:-c.side,hug:true};
         return {x:lerp(hugX,edgeX,ease(clamp((t-HUG_END)/(RUN_OUT-HUG_END),0,1))),z:zr,run:true,face:c.side};
       }
       function playPop(){
@@ -570,7 +581,7 @@
       function updateCelebration(dt){
         if(!celebration)return;
         const c=celebration;c.t+=dt;
-        if(c.t>=c.nextRocket&&c.rockets<9){
+        if(c.t>=c.nextRocket&&c.rockets<12){
           c.rockets++;c.nextRocket+=.32+Math.random()*.22;
           const x=W*(.12+Math.random()*.76);
           c.fireworks.push({kind:'rocket',x,y:HZ*1.1,vy:-H*(.75+Math.random()*.25),top:H*(.07+Math.random()*.16),color:FW_COLORS[(Math.random()*FW_COLORS.length)|0],life:0});
@@ -621,7 +632,9 @@
       const R_SKIN='#c07f4c',R_SKIN_DARK='#a5683a';
       function drawRoshni(now){
         const r=roshniSpot(),a=spot(r.x,r.z),s=a.s,t=celebration.t,f=r.face;
-        const run=r.run?Math.sin(t*14):0,hop=r.hug?Math.abs(Math.sin(t*6))*.04:Math.abs(run)*.03;
+        const run=r.run?Math.sin(t*14):0,hop=r.hug?0:Math.abs(run)*.03;
+        // While hugging she leans her head toward his shoulder.
+        const lean=r.hug?-celebration.side*clamp(hugK()*6,0,1)*.05:0;
         const P=(u,v)=>a.P(u,v+hop);
         const seg=(p,q,w,color)=>{ctx.strokeStyle=color;ctx.lineWidth=Math.max(1,w*s);ctx.lineCap='round';ctx.beginPath();ctx.moveTo(...P(...p));ctx.lineTo(...P(...q));ctx.stroke();};
         const poly=(pts,fill,edge)=>{ctx.fillStyle=fill;ctx.beginPath();pts.forEach((q,i)=>{const z=P(...q);i?ctx.lineTo(...z):ctx.moveTo(...z);});ctx.closePath();ctx.fill();if(edge){ctx.strokeStyle=OUT;ctx.lineWidth=Math.max(.8,.02*s);ctx.stroke();}};
@@ -643,18 +656,23 @@
         poly([[-.15,1.32],[-.06,1.32],[.22,.86],[.26+sway,.8],[.17,.8]],'#f6c445',false);
         poly([[-.16,1.3],[-.24-sway*2,1.0],[-.28-sway*3,.72],[-.2,.75],[-.13,1.05]],'#f2b632',false);
         // Arms: swinging while running, around the player while hugging.
+        // While hugging, her outer arm bends across to hold his arm (the other wraps his back, drawn over him).
         const sd=celebration.side,arms=r.hug
-          ?[[[sd*.15,1.28],[-sd*.06,1.05]]]
-          :[[[-.15,1.28],[-.24+run*.12,1.02+Math.abs(run)*.08]],[[.15,1.28],[.24-run*.12,1.02+Math.abs(run)*.08]]];
-        for(const [sh,h] of arms){seg(sh,h,.075,R_SKIN);ctx.fillStyle='#f6c445';ctx.beginPath();ctx.arc(...P(...h),.03*s,0,Math.PI*2);ctx.fill();}
+          ?[[[sd*.15,1.28],[sd*.22,1.02],[-sd*.13,1.16]]]
+          :[[[-.15,1.28],null,[-.24+run*.12,1.02+Math.abs(run)*.08]],[[.15,1.28],null,[.24-run*.12,1.02+Math.abs(run)*.08]]];
+        for(const [sh,el,h] of arms){
+          if(el){seg(sh,el,.08,R_SKIN);seg(el,h,.07,R_SKIN);}else seg(sh,h,.075,R_SKIN);
+          ctx.fillStyle='#f6c445';const wr=el?[h[0]+(el[0]-h[0])*.18,h[1]+(el[1]-h[1])*.18]:h;ctx.beginPath();ctx.arc(...P(...wr),.03*s,0,Math.PI*2);ctx.fill();
+          if(el){ctx.fillStyle=R_SKIN_DARK;ctx.beginPath();ctx.arc(...P(...h),.04*s,0,Math.PI*2);ctx.fill();}
+        }
         // Neck, head, hair with a centre parting and the braid over her shoulder.
-        seg([0,1.3],[0,1.4],.07,R_SKIN_DARK);
-        const hc=P(0,1.52);
+        seg([0,1.3],[lean*.4,1.4],.07,R_SKIN_DARK);
+        const hc=P(lean,1.52-Math.abs(lean)*.3);
         ctx.fillStyle=R_SKIN;ctx.beginPath();ctx.ellipse(hc[0],hc[1],.1*s,.12*s,0,0,Math.PI*2);ctx.fill();
         ctx.fillStyle='#1d120c';ctx.beginPath();ctx.ellipse(hc[0],hc[1]-.05*s,.112*s,.085*s,0,Math.PI,Math.PI*2);ctx.fill();
         ctx.beginPath();ctx.ellipse(hc[0]-.09*s,hc[1]-.01*s,.03*s,.07*s,0,0,Math.PI*2);ctx.ellipse(hc[0]+.09*s,hc[1]-.01*s,.03*s,.07*s,0,0,Math.PI*2);ctx.fill();
         // Braid over one shoulder, tapering down to a red ribbon.
-        const bs=-f,braid=[[bs*.08,1.47],[bs*.15,1.32],[bs*.16+sway*.6,1.12],[bs*.15+sway*1.2,.94]];
+        const bs=-f,braid=[[bs*.08+lean,1.47],[bs*.15,1.32],[bs*.16+sway*.6,1.12],[bs*.15+sway*1.2,.94]];
         ctx.strokeStyle='#1d120c';ctx.lineCap='round';ctx.lineJoin='round';
         for(let i=0;i<braid.length-1;i++){ctx.lineWidth=Math.max(1,(.06-i*.012)*s);ctx.beginPath();ctx.moveTo(...P(...braid[i]));ctx.lineTo(...P(...braid[i+1]));ctx.stroke();}
         ctx.strokeStyle='#3b2a20';ctx.lineWidth=Math.max(.6,.008*s);
@@ -663,7 +681,13 @@
         ctx.beginPath();ctx.ellipse(rb[0]-.025*s,rb[1],.025*s,.015*s,.4,0,Math.PI*2);ctx.ellipse(rb[0]+.025*s,rb[1],.025*s,.015*s,-.4,0,Math.PI*2);ctx.fill();
         // Face: eyes, smile, bindi, earrings.
         ctx.fillStyle=OUT;
-        for(const u of[-.035,.035]){ctx.beginPath();ctx.arc(hc[0]+u*s+f*.01*s,hc[1]-.005*s,Math.max(.8,.012*s),0,Math.PI*2);ctx.fill();}
+        if(r.hug){
+          // Happy closed eyes and rosy cheeks.
+          ctx.strokeStyle=OUT;ctx.lineWidth=Math.max(.8,.011*s);ctx.lineCap='round';
+          for(const u of[-.035,.035]){ctx.beginPath();ctx.arc(hc[0]+u*s+f*.01*s,hc[1],.016*s,1.1*Math.PI,1.9*Math.PI);ctx.stroke();}
+          ctx.fillStyle='#ff7a9a70';for(const u of[-.055,.055]){ctx.beginPath();ctx.ellipse(hc[0]+u*s,hc[1]+.03*s,.02*s,.013*s,0,0,Math.PI*2);ctx.fill();}
+          ctx.fillStyle=OUT;
+        }else for(const u of[-.035,.035]){ctx.beginPath();ctx.arc(hc[0]+u*s+f*.01*s,hc[1]-.005*s,Math.max(.8,.012*s),0,Math.PI*2);ctx.fill();}
         ctx.strokeStyle=OUT;ctx.lineWidth=Math.max(.8,.01*s);ctx.beginPath();ctx.arc(hc[0]+f*.01*s,hc[1]+.03*s,.03*s,.15*Math.PI,.85*Math.PI);ctx.stroke();
         ctx.fillStyle='#d1213a';ctx.beginPath();ctx.arc(hc[0]+f*.01*s,hc[1]-.05*s,Math.max(.8,.011*s),0,Math.PI*2);ctx.fill();
         ctx.fillStyle='#f6c445';for(const u of[-.1,.1]){ctx.beginPath();ctx.arc(hc[0]+u*s,hc[1]+.04*s,Math.max(.8,.014*s),0,Math.PI*2);ctx.fill();}
@@ -683,13 +707,31 @@
         ctx.restore();
       }
       // Her near arm wraps across the player's back, drawn over him.
+      // Bent at the elbow: down around his waist, then up to rest her hand on his far shoulder blade.
+      // Little hearts float up from the two of them while they hug.
       function drawRoshniHugArm(){
         const r=roshniSpot();if(!r.hug)return;
-        const a=spot(r.x,r.z),pl=spot(px,ZP),side=celebration.side;
-        const from=a.P(-side*.15,1.28),to=pl.P(-side*.12,1.12),mid=pl.P(side*.1,1.2);
-        ctx.strokeStyle=R_SKIN;ctx.lineWidth=Math.max(1,.075*a.s);ctx.lineCap='round';
-        ctx.beginPath();ctx.moveTo(...from);ctx.quadraticCurveTo(...mid,...to);ctx.stroke();
-        ctx.fillStyle='#f6c445';ctx.beginPath();ctx.arc(...to,.03*a.s,0,Math.PI*2);ctx.fill();
+        const a=spot(r.x,r.z),pl=spot(px+hugSway(),ZP),side=celebration.side;
+        const from=a.P(-side*.15,1.28),elbow=pl.P(side*.12,1.0),hand=pl.P(-side*.1,1.22);
+        ctx.strokeStyle=R_SKIN;ctx.lineCap='round';ctx.lineJoin='round';
+        ctx.lineWidth=Math.max(1,.08*a.s);ctx.beginPath();ctx.moveTo(...from);ctx.lineTo(...elbow);ctx.stroke();
+        ctx.lineWidth=Math.max(1,.07*a.s);ctx.beginPath();ctx.moveTo(...elbow);ctx.lineTo(...hand);ctx.stroke();
+        const wr=[hand[0]+(elbow[0]-hand[0])*.16,hand[1]+(elbow[1]-hand[1])*.16];
+        ctx.fillStyle='#f6c445';ctx.beginPath();ctx.arc(...wr,.03*a.s,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle=R_SKIN_DARK;ctx.beginPath();ctx.ellipse(...hand,.045*a.s,.035*a.s,0,0,Math.PI*2);ctx.fill();
+        const ht=celebration.t-RUN_IN,base=pl.P(-side*.24,1.95);
+        for(let i=0;i<9;i++){
+          const age=ht-i*.32;if(age<0||age>1.5)continue;
+          const k=age/1.5,x=base[0]+Math.sin(age*4+i*1.7)*.07*pl.s+(i%3-1)*.06*pl.s,y=base[1]-k*.55*pl.s;
+          drawHeart(x,y,(.045+.025*Math.sin(i*2.3+1)**2)*pl.s*(.7+.6*Math.min(1,age*4)),1-k*k,i%2?'#ff4f7a':'#ff86a8');
+        }
+      }
+      function drawHeart(x,y,r,alpha,color){
+        ctx.save();ctx.globalAlpha=Math.max(0,alpha);ctx.fillStyle=color;ctx.beginPath();
+        ctx.moveTo(x,y+r*.9);
+        ctx.bezierCurveTo(x-r*1.4,y-r*.1,x-r*.75,y-r*1.15,x,y-r*.45);
+        ctx.bezierCurveTo(x+r*.75,y-r*1.15,x+r*1.4,y-r*.1,x,y+r*.9);
+        ctx.fill();ctx.restore();
       }
 
       function drawNet(now){
@@ -736,8 +778,10 @@
         const restR=[.31,.84],restL=[-.31,.8];
         if(hugging()){
           // Arm around Roshni's shoulders.
-          const sd=celebration.side;
-          return {c:0,j:0,ball:null,r:sd>0?[.55,1.32]:restR,l:sd<0?[-.55,1.32]:restL};
+          // Near arm bends up and over Roshni's shoulders, hand resting on her far shoulder;
+          // the other arm bends forward around her too. His head tilts toward her.
+          const sd=celebration.side,hug=[sd*.5,1.2],hugEl=[sd*.35,1.1],off=[-sd*.19,1.04],offEl=[-sd*.34,1.1];
+          return sd>0?{c:0,j:0,ball:null,r:hug,rEl:hugEl,l:off,lEl:offEl,tilt:sd}:{c:0,j:0,ball:null,l:hug,lEl:hugEl,r:off,rEl:offEl,tilt:sd};
         }
         if(!shot){
           const bt=now/1000*1.9,bv=.13+.68*Math.abs(Math.cos(Math.PI*bt));
@@ -760,7 +804,7 @@
         return {c,j,ball:null,r:[lerp(.1,restR[0],relax),lerp(2.12,restR[1],relax)],l:[lerp(-.16,restL[0],relax),lerp(1.92,restL[1],relax)],flick:1-relax};
       }
       function drawPlayer(now){
-        const foot=proj(px,0,ZP),s=foot.s,pose=currentPose(now);
+        const foot=proj(px+hugSway(),0,ZP),s=foot.s,pose=currentPose(now);
         const dv=-.16*pose.c,j=pose.j;
         const P=(u,v)=>[foot.x+u*s,foot.y-(v+j)*s];
         const seg=(a,b,w,color)=>{ctx.strokeStyle=color;ctx.lineWidth=w*s;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(...P(...a));ctx.lineTo(...P(...b));ctx.stroke();};
@@ -804,8 +848,8 @@
         ctx.strokeText('PARMESHWAR',nameAt[0],nameAt[1],.36*s);ctx.fillText('PARMESHWAR',nameAt[0],nameAt[1],.36*s);
         ctx.restore();
         // Neck, ears and the back of the head: mostly dark curly hair.
-        seg([0,1.49+dv],[0,1.6+dv],.1,SKIN_DARK);
-        const hc=P(0,1.71+dv);
+        seg([0,1.49+dv],[(pose.tilt||0)*.02,1.6+dv],.1,SKIN_DARK);
+        const hc=P((pose.tilt||0)*.035,1.71+dv-(pose.tilt?.015:0));
         for(const side of[-1,1]){ctx.fillStyle=SKIN;ctx.beginPath();ctx.ellipse(hc[0]+side*.112*s,hc[1]+.01*s,.026*s,.04*s,0,0,Math.PI*2);ctx.fill();}
         ctx.fillStyle=SKIN_DARK;ctx.beginPath();ctx.ellipse(hc[0],hc[1]+.02*s,.1*s,.115*s,0,0,Math.PI*2);ctx.fill();
         ctx.fillStyle=HAIR;ctx.beginPath();ctx.ellipse(hc[0],hc[1]-.012*s,.112*s,.112*s,0,0,Math.PI*2);ctx.fill();
@@ -825,7 +869,7 @@
         for(const [side,hand] of [[1,pose.r],[-1,pose.l]]){
           const sh=[side*.235,1.39+dv],hv=[hand[0],hand[1]+(pose.dribble||!shot?0:dv)];
           const out=hv[1]>1.6?.07:.09;
-          const el=[(sh[0]+hv[0])/2+side*out,(sh[1]+hv[1])/2+(hv[1]>1.6?0:.02)];
+          const el=(side>0?pose.rEl:pose.lEl)||[(sh[0]+hv[0])/2+side*out,(sh[1]+hv[1])/2+(hv[1]>1.6?0:.02)];
           seg(sh,el,.105,SKIN);seg(el,hv,.088,SKIN);
           ctx.fillStyle=SKIN_DARK;ctx.beginPath();ctx.arc(...P(...hv),.05*s,0,Math.PI*2);ctx.fill();
         }
