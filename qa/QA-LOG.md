@@ -36,7 +36,7 @@ Ready for owner · Live · Dropped
 - **Date:** 2026-12-06
 - **Requirement (owner's words):** "wind is too powerful i guess, scoring is too
   difficult, make it slightly easier compared to now"
-- **Status:** Ready for owner
+- **Status:** Live
 - **Branch / PR:** https://github.com/Gprshty/hoop-dreams/pull/9
 
 **Developer's target (from a physics check of the current game):** today a
@@ -70,8 +70,8 @@ Extra findings (not scored):
 - Phone: the smallest swipe aim change is now about 2°, because a 1° nudge is under 10px and counts as a tap.
 - Phone: a shaky tap that drifts more than 10px now nudges instead of shooting.
 
-**Hand-off:** final score 100%, no minor differences. Waiting for the owner to
-play it and decide whether to merge.
+**Hand-off:** final score 100%, no minor differences. Owner approved; merged
+to main on 2026-12-08 and live.
 
 ## REQ-5: Roshni's hug and fireworks every 3 baskets
 
