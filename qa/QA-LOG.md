@@ -36,8 +36,8 @@ Ready for owner · Live · Dropped
 - **Date:** 2026-12-06
 - **Requirement (owner's words):** "wind is too powerful i guess, scoring is too
   difficult, make it slightly easier compared to now"
-- **Status:** In QA (round 1)
-- **Branch / PR:** claude/hoop-scored-end-message-yiq4g4
+- **Status:** Ready for owner
+- **Branch / PR:** PRLINK
 
 **Developer's target (from a physics check of the current game):** today a
 sensible correction scores about 7 in 10 at top wind and uncorrected shots at
@@ -54,6 +54,24 @@ uncorrected shots still miss almost always once the score is up.
 | 4 | The start is friendlier: more uncorrected shots go in at the start than before (about 6 in 10) | minor |
 | 5 | On phone, a small swipe (over about 10px) nudges the player or the aim instead of shooting; a plain tap still shoots | major |
 | 6 | Everything else is unchanged (Roshni every 3 baskets, messages, +2 per make, village, goats), with no errors on desktop and phone | critical |
+
+**Development:** in `index.html` the top side wind drops from 4 to about 3 m/s
+and the head/tail wind from 2.6 to about 2 m/s, and the wind builds up more
+slowly (level 0.3 + score/26, capped at 0.9). A touch now counts as a tap
+only if it moved 10px or less, so small swipes nudge instead of shooting.
+
+**Round 1 — AGREED — 100%**
+
+| # | Result | QA note | Developer response |
+|---|--------|---------|--------------------|
+| 1–6 | PASS | Strongest wind read mostly 8–11 km/h, never above 13 (was up to 15); uncorrected shots at score 16+ made 0/84; a sensible correction made 87% at score 16+ (was about 79% with the same rule); uncorrected at the start 55% (was 42.5%); swipes of 12–20px move or aim without shooting while a tap shoots; Roshni at 3 and 6, +2 per make, no errors. | — |
+
+Extra findings (not scored):
+- Phone: the smallest swipe aim change is now about 2°, because a 1° nudge is under 10px and counts as a tap.
+- Phone: a shaky tap that drifts more than 10px now nudges instead of shooting.
+
+**Hand-off:** final score 100%, no minor differences. Waiting for the owner to
+play it and decide whether to merge.
 
 ## REQ-5: Roshni's hug and fireworks every 3 baskets
 
