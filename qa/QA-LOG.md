@@ -31,12 +31,67 @@ Ready for owner · Live · Dropped
 
 -->
 
+## REQ-7: Warmer, longer hug and the ground's real name
+
+- **Date:** 2026-12-08
+- **Requirement (owner's words):** "make hug warmer, longer, and bend arms
+  give the name of game as - 'भूप खेरा (Bhoop Khera) Basketball Ground
+  [हिलौली ब्लॉक](https://www.google.com/search?kgmid=%2Fg%2F11dxkq964t) Unnao,"
+- **Developer note:** the name is shown as text "भूप खेरा (Bhoop Khera)
+  Basketball Ground · हिलौली ब्लॉक, Unnao"; the pasted Google search link is
+  not added to the game.
+- **Status:** Ready for owner
+- **Branch / PR:** claude/hoop-scored-end-message-yiq4g4
+
+**Acceptance criteria**
+
+| # | Criterion | Severity |
+|---|-----------|----------|
+| 1 | The hug lasts clearly longer than before (about 3 seconds instead of about 1.8) | major |
+| 2 | Both hugging arms are bent at the elbow, with hands resting on the other's back or shoulder, not straight sticks | critical |
+| 3 | The hug feels warmer: they lean in toward each other, sway together, Roshni looks happy, and little hearts rise from them | major |
+| 4 | The game's name is "भूप खेरा (Bhoop Khera) Basketball Ground" with "हिलौली ब्लॉक, Unnao", shown in the page header and the browser tab, with the Hindi text rendered correctly | critical |
+| 5 | The old "Hoop Dreams 2D" and "2D COURTSIDE" labels are gone; the header and scene title fit and read well on desktop and phone (no overflow, no clash with the score) | major |
+| 6 | Everything else still works: celebration every 3 baskets with fireworks, no shooting mid-hug, the next shot works after, +2 per make, wind, village; no errors on desktop and phone | critical |
+
+**Development notes**
+
+- Hug lasts 3.0 s (was 1.8 s); the whole celebration is 6.4 s with 12 rockets (was 9).
+- Roshni stands closer (0.36 m beside him, was 0.44 m) and the two sway gently together.
+- Bent arms: his near arm bends down and around her shoulders with the hand on her far
+  shoulder; his other arm is bent too; her near arm wraps his back (elbow at his waist,
+  hand on his far shoulder blade); her other arm bends across to hold his arm.
+- Warmth: she leans her head toward him with closed happy eyes and rosy cheeks, his head
+  tilts toward her, and pink hearts float up beside them.
+- Name: tab title, header (eyebrow "हिलौली ब्लॉक · Unnao", heading "भूप खेरा (Bhoop
+  Khera)" over "Basketball Ground") and scene label "BHOOP KHERA · PARMESHWAR'S
+  SHOOTAROUND". Noto Sans Devanagari from Google Fonts with system fallbacks.
+**QA rounds**
+
+| Round | Verdict | Score | Failed / partial items |
+|-------|---------|-------|------------------------|
+| 1 | AGREED WITH MINOR DIFFERENCES | 90% | #2 partial: his near hand rests on her far upper arm at chest height (elbow at her belly), not over her shoulders |
+
+Round 1 evidence: qa/runs/req7-qa-r1-* (hug about 3.0 s measured; Hindi renders with and
+without the web font; no overflow at 1200/768/390/320 px; +2 per make, celebration at 6
+and 12, no shot mid-hug; 0 console/page errors). New scenario: qa/scenarios/req7-hug-name.json.
+
+Extra findings (not scored): at desktop size the arms bunch together; the Hindi eyebrow
+is small (13px); the sway is subtle.
+
+**Hand-off**
+
+- Final: AGREED WITH MINOR DIFFERENCES, 90%.
+- Minor difference: his hugging hand sits on her far upper arm, in front of her, rather
+  than over her shoulders.
+- PR: https://github.com/Gprshty/hoop-dreams/pull/10
+
 ## REQ-6: Slightly gentler wind
 
 - **Date:** 2026-12-06
 - **Requirement (owner's words):** "wind is too powerful i guess, scoring is too
   difficult, make it slightly easier compared to now"
-- **Status:** Ready for owner
+- **Status:** Live
 - **Branch / PR:** https://github.com/Gprshty/hoop-dreams/pull/9
 
 **Developer's target (from a physics check of the current game):** today a
@@ -70,8 +125,8 @@ Extra findings (not scored):
 - Phone: the smallest swipe aim change is now about 2°, because a 1° nudge is under 10px and counts as a tap.
 - Phone: a shaky tap that drifts more than 10px now nudges instead of shooting.
 
-**Hand-off:** final score 100%, no minor differences. Waiting for the owner to
-play it and decide whether to merge.
+**Hand-off:** final score 100%, no minor differences. Owner approved; merged
+to main on 2026-12-08 and live.
 
 ## REQ-5: Roshni's hug and fireworks every 3 baskets
 
