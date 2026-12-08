@@ -37,7 +37,7 @@ Ready for owner · Live · Dropped
 - **Requirement (owner's words):** "wind is too powerful i guess, scoring is too
   difficult, make it slightly easier compared to now"
 - **Status:** Ready for owner
-- **Branch / PR:** PRLINK
+- **Branch / PR:** https://github.com/Gprshty/hoop-dreams/pull/9
 
 **Developer's target (from a physics check of the current game):** today a
 sensible correction scores about 7 in 10 at top wind and uncorrected shots at
